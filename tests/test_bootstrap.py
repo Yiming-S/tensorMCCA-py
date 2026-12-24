@@ -152,6 +152,15 @@ def _assert_stats_close(py, r, tol):
             assert _close(py[name], val, tol, scale), name
 
 
+def _ci_keys(original):
+    """Items of the result of mcca_boot_ci in the order of the R function,
+    where the intervals of the global scores come before those of the block
+    scores."""
+    order = ["v", "global_score_cov", "block_score_cov", "global_score_cor",
+             "block_score_cor", "noise_cov", "noise_cor"]
+    return [name for name in order if name in original]
+
+
 def _assert_result_close(py, r, tol, vector=False):
     """One result of mcca_boot_ci (bias, se, intervals, nvalid) against R.
     For canonical weights R returns the bias and the standard error as
@@ -160,8 +169,9 @@ def _assert_result_close(py, r, tol, vector=False):
     for name, val in r.items():
         a, b = py[name], arr(val)
         if vector and name in ("bias", "se"):
-            assert a.shape == py[[k for k in py if k not in ("bias", "se")][0]].shape[:-1]
-            a = a.reshape(-1, order="F")
+            # vectors, as in R (the vectorized tensor in column-major order)
+            shape = py[[k for k in py if k not in ("bias", "se")][0]].shape[:-1]
+            assert a.shape == (int(np.prod(shape)),)
         if name == "nvalid":
             assert np.array_equal(a, b)
         else:
@@ -250,7 +260,7 @@ def test_boot_ci_matches_r(k):
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always")
                 ci = bt.mcca_boot_ci(obj, level=level, type=call["type"])
-            assert list(ci.keys()) == list(obj.original.keys())
+            assert list(ci.keys()) == _ci_keys(obj.original)
             _assert_ci_close(ci, call["value"], tol)
             assert len(caught) == len(call["warned"])
             for py_msg, r_msg in zip(caught, call["warned"]):
@@ -265,7 +275,7 @@ def test_boot_ci_of_given_objects_matches_r(case):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         ci = bt.mcca_boot_ci(obj, level=float(scalar(case["level"])), type=case["type"])
-    assert list(ci.keys()) == list(obj.original.keys())
+    assert list(ci.keys()) == _ci_keys(obj.original)
     _assert_ci_close(ci, case["value"], TOL_CI)
     assert len(caught) == len(case["warned"])
 
@@ -1053,9 +1063,13 @@ def test_vector_and_tensor_weight_intervals(components):
             for key in KEYS:
                 assert result[key].shape == stat.shape + (2,)
                 equal12(result[key], expected[key].reshape(stat.shape + (2,)))
-            assert result.bias.shape == result.se.shape == stat.shape
-            equal12(result.bias, expected["bias"].reshape(stat.shape))
-            equal12(result.se, expected["se"].reshape(stat.shape))
+            # as in R, the bias and the standard error are vectors: the
+            # vectorized tensor in column-major order
+            assert result.bias.shape == result.se.shape == (stat.size,)
+            equal12(result.bias.reshape(stat.shape, order="F"),
+                    expected["bias"].reshape(stat.shape))
+            equal12(result.se.reshape(stat.shape, order="F"),
+                    expected["se"].reshape(stat.shape))
 
 
 @pytest.mark.parametrize("components", [1, 2])
@@ -1268,7 +1282,7 @@ def _same_boot(one, two, tol=0.0):
 def test_interval_types_and_names():
     boot = bt.mcca_boot(XA, FIT_A, target=["v", "score.cov"], nboot=5, rng=1)
     default = bt.mcca_boot_ci(boot)
-    assert list(default.keys()) == ["v", "block_score_cov", "global_score_cov"]
+    assert list(default.keys()) == ["v", "global_score_cov", "block_score_cov"]  # order of R
     assert list(default.v[0, 0].keys()) == ["bias", "se", "percentile", "basic", "normal",
                                             "normal_debiased"]
     # underscore, prefixes, repeated names and a single string
@@ -1282,7 +1296,7 @@ def test_interval_types_and_names():
         for key in keys:
             assert np.array_equal(ci.v[2, 1][key], default.v[2, 1][key])
     # shapes: canonical tensors and symmetric matrices, bounds on the last axis
-    assert default.v[2, 0].bias.shape == (2, 3, 2)
+    assert default.v[2, 0].bias.shape == (12,)  # a vector, as in R
     assert default.v[2, 0].basic.shape == (2, 3, 2, 2)
     assert len(default.block_score_cov) == 2
     assert default.block_score_cov[0].se.shape == (3, 3)
@@ -1299,8 +1313,10 @@ def test_interval_types_and_names():
                       >= np.diff(narrow.v[0, 0][key], axis=-1))
     # the bias and the standard error follow their definitions
     draws = np.stack([expand(rep.v[2, 1]) for rep in boot.bootstrap], axis=-1)
-    assert np.allclose(default.v[2, 1].bias, draws.mean(axis=-1) - expand(FIT_A.v[2, 1]))
-    assert np.allclose(default.v[2, 1].se, draws.std(axis=-1))
+    shape = draws.shape[:-1]
+    assert np.allclose(default.v[2, 1].bias.reshape(shape, order="F"),
+                       draws.mean(axis=-1) - expand(FIT_A.v[2, 1]))
+    assert np.allclose(default.v[2, 1].se.reshape(shape, order="F"), draws.std(axis=-1))
     assert np.allclose(default.v[2, 1].percentile[..., 1],
                        np.quantile(draws, 0.975, axis=-1))
 

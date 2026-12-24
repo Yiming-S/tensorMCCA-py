@@ -855,11 +855,16 @@ def mcca_boot_ci(object, level=0.95,
     Returns
     -------
     Bunch
-        One item per item of ``object.original``, with the same name:
+        One item per item of ``object.original``, with the same name. As in
+        the R function, the items of the global scores come before those of
+        the block scores and are present only together with them:
 
         * ``v``: object array of shape ``(m, r)``; entry ``[i, l]`` is the
           result for the canonical tensor of dataset ``i`` and component
-          ``l``, whose arrays have the shape ``p`` of this tensor;
+          ``l``. Its intervals have the shape ``p`` of this tensor (plus the
+          axis of the bounds); as in R, its ``bias`` and ``se`` are vectors
+          of length ``prod(p)``: the vectorized tensor in column-major order
+          (``bias.reshape(p, order="F")`` gives the tensor);
         * ``block_score_cov``, ``block_score_cor``: lists of ``r`` results
           (one per component) with ``m x m`` matrices;
         * ``global_score_cov``, ``global_score_cor``: one result with
@@ -869,7 +874,7 @@ def mcca_boot_ci(object, level=0.95,
           the dataset (vectorized in column-major order).
 
         Each result is a ``Bunch`` with the items ``bias`` and ``se``
-        (arrays of the shape given above: ``p`` or square matrix) and one
+        (square matrices, or vectors for ``v``) and one
         item per requested type of interval, named ``basic``, ``normal``,
         ``normal_debiased`` and ``percentile``: arrays with one more axis of
         length 2 at the end, for the lower bound (index 0) and the upper
@@ -1023,13 +1028,19 @@ def mcca_boot_ci(object, level=0.95,
                 bootmat = stack([outer_prod_nodim(vb[i, l]) for vb in vboot])
                 stat = outer_prod_nodim(v[i, l])
                 ci = build_ci(bootmat, stat, level, type)
+                # as in R, the intervals get the dimensions of the tensor;
+                # 'bias' and 'se' stay vectors (the vectorized tensor, in
+                # column-major order)
                 for name in ci:
-                    shape = p if name in ("bias", "se") else p + (2,)
-                    ci[name] = ci[name].reshape(shape, order="F")
+                    if name not in ("bias", "se"):
+                        ci[name] = ci[name].reshape(p + (2,), order="F")
                 out["v"][i, l] = ci
 
+    # As in R, the intervals of the global scores are calculated together
+    # with those of the block scores and placed before them in the result
     if "block_score_cov" in target:
         stat = np.asarray(original["block_score_cov"], dtype=float)
+        out["global_score_cov"] = None
         out["block_score_cov"] = []
         for l in range(stat.shape[1]):
             bootmat = stack([np.asarray(obj["block_score_cov"])[:, l]
@@ -1037,7 +1048,6 @@ def mcca_boot_ci(object, level=0.95,
             ci = build_ci(bootmat, stat[:, l], level, type)
             out["block_score_cov"].append(
                 Bunch({name: vec2cov(val) for name, val in ci.items()}))
-    if "global_score_cov" in target:
         bootmat = stack([obj["global_score_cov"] for obj in bootstrap])
         ci = build_ci(bootmat, original["global_score_cov"], level, type)
         out["global_score_cov"] = Bunch(
@@ -1045,13 +1055,13 @@ def mcca_boot_ci(object, level=0.95,
 
     if "block_score_cor" in target:
         stat = np.asarray(original["block_score_cor"], dtype=float)
+        out["global_score_cor"] = None
         out["block_score_cor"] = []
         for l in range(stat.shape[1]):
             bootmat = stack([np.asarray(obj["block_score_cor"])[:, l]
                              for obj in bootstrap])
             out["block_score_cor"].append(
                 cor_ci(bootmat, stat[:, l], "block_score_cor"))
-    if "global_score_cor" in target:
         bootmat = stack([obj["global_score_cor"] for obj in bootstrap])
         out["global_score_cor"] = cor_ci(bootmat, original["global_score_cor"],
                                          "global_score_cor")
