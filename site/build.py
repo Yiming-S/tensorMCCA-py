@@ -246,6 +246,8 @@ def expand(text):
 
 
 def page(title, description, body, script):
+    # the cover of the introduction already names the authors
+    authors = "" if "class=\"by\"" in body else "<span>David Degras-Valabregue and Yiming Shen, UMass Boston</span>"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -259,7 +261,7 @@ def page(title, description, body, script):
 </head>
 <body>
 {body}
-<footer class="wrap"><div><span>David Degras-Valabregue and Yiming Shen, UMass Boston</span><span>GPL-3</span><a href="{R_SITE}">R version</a><a href="{REPO}">Source code</a><a href="{REPO}/blob/main/CITATION.cff">Cite</a></div></footer>
+<footer class="wrap"><div>{authors}<span>GPL-3</span><a href="{R_SITE}">R version</a><a href="{REPO}">Source code</a><a href="{REPO}/blob/main/CITATION.cff">Cite</a></div></footer>
 <script src="{script}"></script>
 </body>
 </html>
