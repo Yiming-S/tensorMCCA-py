@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tensorMCCA-py</title>
+<meta name="description" content="Multiple canonical correlation analysis for tensor data, in Python.">
+<meta name="author" content="David Degras, Yiming Shen">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./" aria-current=page>Introduction</a><a href="guide.html">Guide</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav>
+    <div class="grid">
+      <div class="left">
+        <p class="lead">Finds what several datasets have in common when they are measured on the same individuals and some of them are tensors.</p>
+        <div><p class="by">David Degras<br>Yiming Shen</p>
+        <h1>tensorMCCA-py</h1></div>
+      </div>
+      <div>
+        <canvas id="field" role="img" aria-label="A pattern of 25 by 28 dots. Each dot is the product of one value of the profile on the left and one value of the profile on top."></canvas>
+        <p class="hint">Draw on the two profiles at the edges. Every dot is the product of one value from each, so 25 + 28 numbers set all 700. This is a rank-1 weight, the building block of the method. <button type="button" id="next">Show another example</button></p>
+      </div>
+    </div>
+  </div>
+</header>
+<script type="application/json" id="field-data">[{"u":[0.573,0.668,0.34,-0.124,-0.611,-0.828,-0.82,-0.553,0.039,0.55,0.969,1.0,0.716,0.084,-0.519,-0.889,-0.956,-0.665,-0.184,0.343,0.681,0.805,0.638,0.248,-0.146],"w":[-0.029,0.095,0.215,0.326,0.478,0.585,0.732,0.789,0.775,0.65,0.431,0.057,-0.362,-0.678,-1.0,-0.914,-0.63,-0.156,0.362,0.664,0.833,0.554,0.099,-0.426,-0.659,-0.406,-0.109,0.27]},{"u":[0.28,0.051,-0.187,-0.462,-0.729,-0.879,-0.898,-0.924,-0.789,-0.569,-0.28,0.077,0.382,0.689,0.864,0.941,1.0,0.816,0.69,0.36,0.144,-0.126,-0.378,-0.524,-0.64],"w":[0.65,0.817,0.912,0.868,0.969,1.0,0.864,0.819,0.723,0.558,0.433,0.236,0.103,-0.037,-0.22,-0.334,-0.552,-0.708,-0.781,-0.849,-0.888,-0.911,-0.843,-0.911,-0.823,-0.688,-0.53,-0.447]},{"u":[0.091,0.097,0.206,0.196,0.364,0.548,0.763,0.821,1.0,0.98,0.954,0.855,0.702,0.508,0.323,-0.038,-0.233,-0.531,-0.712,-0.743,-0.65,-0.45,-0.331,-0.109,-0.044],"w":[0.0,1.0,0.898,0.014,-0.713,-0.685,0.003,0.594,0.533,-0.013,-0.455,-0.394,0.0,0.357,0.324,-0.006,-0.275,-0.3,0.001,0.238,0.156,-0.033,-0.171,-0.165,-0.037,0.106,0.1,0.019]}]</script>
+<noscript><style>.hero canvas, .hero .hint { display: none; }</style></noscript>
+
+<main class="wrap">
+  <section class="row">
+    <h2>What it does</h2>
+    <div>
+      <p class="big">You recorded several kinds of data on the same subjects or trials. Which patterns in one go together with patterns in the others?</p>
+      <p>Multiple canonical correlation analysis answers this by giving every dataset a set of weights. The weights turn each dataset into one score per individual, and they are chosen so that the scores of the different datasets vary together as much as possible.</p>
+      <p>The classical method needs each individual's data as a flat list of variables. <code>tensormcca</code> also takes arrays: channels × times, or channels × times × frequencies. It keeps their shape and returns one vector of weights per mode, which you can read directly: one over the channels, one over the times, one over the frequencies.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Why keep the shape</h2>
+    <div>
+      <p>For a recording with 64 channels, 500 time points and 30 frequencies, the number of weights to estimate is</p>
+      <div class="count">
+        <b>960,000</b><span>if the array is flattened: 64 × 500 × 30</span>
+        <b>594</b><span>with one vector per mode: 64 + 500 + 30</span>
+      </div>
+      <p>Far fewer weights are fitted to the noise, and each vector has a meaning of its own.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>How it works</h2>
+    <div>
+      <dl>
+        <dt>1. Weights</dt>
+        <dd>The weights of dataset <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> are the outer product of one vector per mode. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo>∘</mo><mi>⋯</mi><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><msub><mi>d</mi><mi>i</mi></msub></mrow></msub></mrow></semantics></math></dd>
+        <dt>2. Scores</dt>
+        <dd>The score of individual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi></semantics></math> is the inner product of its (centered) data with the weights. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">⟩</mo></mrow></semantics></math></dd>
+        <dt>3. Agreement</dt>
+        <dd>The vectors maximize the sum of the covariances, or of the correlations, between the scores of all pairs of datasets. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>m</mi></msub></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mrow><mi>j</mi><mi>t</mi></mrow></msub></mrow></semantics></math></dd>
+        <dt>4. Further components</dt>
+        <dd>The next components are found one at a time, with scores uncorrelated with the earlier ones or with weights orthogonal to the earlier ones.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>What you can do with it</h2>
+    <div>
+      <dl>
+        <dt>Fit the shared components</dt>
+        <dd>By covariance or by correlation, for any number of datasets and modes.</dd>
+        <dt>Decide how many to keep</dt>
+        <dd>A permutation test gives a p-value for each component.</dd>
+        <dt>See how precise the weights are</dt>
+        <dd>Bootstrap confidence intervals for weights, scores and noise.</dd>
+        <dt>Check a fit</dt>
+        <dd>Optimality conditions and curvature at the solution.</dd>
+        <dt>Simulate</dt>
+        <dd>Data with known components, to plan a study or test a pipeline.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Where it comes from</h2>
+    <div>
+      <p>This is the Python port of the R package <a href="https://github.com/ddegras/tensorMCCA">tensorMCCA</a> by David Degras. All 28 functions are there, with the same algorithms and defaults, and the results are checked against those of the R package.</p>
+      <p><strong>One result differs on purpose.</strong> With constraints on the scores, <code>mcca.cor</code> in R can return a component that violates them. <code>mcca_cor</code> in Python only keeps solutions that satisfy the constraints. This and all smaller differences are in the <a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/docs/porting-notes.md">porting notes</a>.</p>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>Start</h2>
+    <div>
+      <div class="code"><pre>pip install git+https://github.com/Yiming-S/tensorMCCA-py.git</pre></div>
+      <p>Python 3.9 or later, with NumPy and SciPy.</p>
+      <p><a class="go" href="guide.html">Read the guide</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap"><div><span>David Degras, Yiming Shen</span><span>GPL-3</span><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
+<script src="field.js"></script>
+</body>
+</html>

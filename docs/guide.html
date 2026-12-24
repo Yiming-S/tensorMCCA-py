@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide | tensorMCCA-py</title>
+<meta name="description" content="How to use tensormcca: arrange the data, fit, choose the number of components, read the weights, get confidence intervals.">
+<meta name="author" content="David Degras, Yiming Shen">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./">Introduction</a><a href="guide.html" aria-current=page>Guide</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav><h1>Guide</h1></div></header>
+<div class="wrap book">
+<div class="toc"><nav aria-label="Contents" style="display:block;padding:0;font:inherit"><ol><li><a href="#install">Install</a></li><li><a href="#data">Arrange your data</a></li><li><a href="#fit">Fit</a></li><li><a href="#components">Choose the number of components</a></li><li><a href="#read">Read the result</a></li><li><a href="#precision">Measure the precision</a></li><li><a href="#options">Choose the method</a></li><li><a href="#check">Check a fit</a></li><li><a href="#speed">Repeat and speed up</a></li><li><a href="#errors">When something goes wrong</a></li><li><a href="#functions">All functions</a></li></ol></nav></div>
+<main class="text">
+
+<section id="install"><h2>Install</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre>pip install git+https://github.com/Yiming-S/tensorMCCA-py.git</pre></div>
+<p>You need Python 3.9 or later. NumPy and SciPy are installed with the package. Install <code>joblib</code> too if you want to run the test and the bootstrap in parallel.</p>
+</section>
+
+<section id="data"><h2>Arrange your data</h2>
+<p>Pass a list with one NumPy array per dataset. The <strong>last axis</strong> of every array is the individuals (subjects, trials, samples), in the same order everywhere. The other axes are up to each dataset.</p>
+<p>Many tools put the trials first. Move that axis to the end:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> tensormcca <span class="k">as</span> tm
+
+rng = np.random.default_rng(0)
+eeg = rng.standard_normal((60, 8, 50))     <span class="c"># 60 trials × 8 channels × 50 times</span>
+behavior = rng.standard_normal((60, 4))    <span class="c"># 60 trials × 4 measures</span>
+
+mydata = [np.moveaxis(eeg, 0, -1), behavior.T]
+print([xi.shape <span class="k">for</span> xi <span class="k">in</span> mydata])</pre><pre class="out">[(8, 50, 60), (4, 60)]</pre></div>
+<p>The rest of this guide uses simulated data, so that the right answer is known: 100 individuals, three datasets (6 variables, an 8 × 10 array, a 4 × 5 × 6 array) and <strong>two</strong> shared components.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>sim = tm.simulate_factor_model_cov(
+    n=100, p=[6, (8, 10), (4, 5, 6)],
+    r=2, score_cov=[6, 3], noise_cov=1, rng=1
+)
+x = sim.x
+print([xi.shape <span class="k">for</span> xi <span class="k">in</span> x])</pre><pre class="out">[(6, 100), (8, 10, 100), (4, 5, 6, 100)]</pre></div>
+<h3>Before you fit</h3>
+<ul>
+<li>Centering is done for you.</li>
+<li>Scaling is not. With covariances, a dataset with large values dominates. Put the datasets on a common scale first, for instance by dividing each one by its standard deviation, or use correlations.</li>
+<li>Missing values are not accepted. Remove or fill them first.</li>
+</ul>
+</section>
+
+<section id="fit"><h2>Fit</h2>
+<p>Ask for a few more components than you expect; the next step tells you how many to keep.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>fit = tm.mcca_cov(x, r=4)
+print(fit.objective.round(2))</pre><pre class="out">[32.07 16.11  2.95  2.45]</pre></div>
+<p><code>fit.objective</code> is the sum of the covariances between the scores of the datasets, for each component, in decreasing order. Here it drops sharply after the second one.</p>
+</section>
+
+<section id="components"><h2>Choose the number of components</h2>
+<p>Would components this strong appear if the datasets had nothing in common? The permutation test shuffles the individuals separately in each dataset, fits again, and compares.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>test = tm.permutation_test(x, fit, nperm=199, rng=1)
+print(test.pval_corrected)</pre><pre class="out">[0.005 0.005 0.55  0.55 ]</pre></div>
+<figure><div><img src="figures/permutation.svg" alt="Objective values of four components for 199 permuted datasets and for the data. The data are far above the permuted values for components 0 and 1 and among them for components 2 and 3."></div><figcaption>The objective value of the data (black) against 199 permuted copies (gray). Components 0 and 1 are far outside what chance gives. Components 2 and 3 are not.</figcaption></figure>
+<p>Keep the components up to the first large p-value. Here that is two, which is the truth for these data.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>fit = tm.mcca_cov(x, r=2)</pre></div>
+<p>With <code>nperm=199</code> the smallest possible p-value is 1/200 = 0.005. Use more permutations if you need finer ones.</p>
+</section>
+
+<section id="read"><h2>Read the result</h2>
+<h3>Weights: what the component looks like</h3>
+<p><code>fit.v[i, l]</code> holds the weights of dataset <code>i</code> for component <code>l</code>, as a list with one vector per mode.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>rows, columns = fit.v[1, 0]        <span class="c"># dataset 1 (8 × 10), component 0</span>
+print(rows.round(2))
+print(columns.round(2))</pre><pre class="out">[ 0.4  -0.13  0.01 -0.75  0.31  0.07 -0.22  0.34]
+[ 0.2  -0.01  0.42  0.12  0.4   0.24 -0.22  0.38 -0.02 -0.59]</pre></div>
+<figure><div><img src="figures/weights.svg" alt="Weights of dataset 1 for component 0: a bar profile for the 8 rows, a bar profile for the 10 columns, and the 8 by 10 dot pattern given by their product."></div><figcaption>The two vectors at the edges, and the 8 × 10 pattern they stand for. Black is positive, white is negative, and the size of a dot is the size of the weight.</figcaption></figure>
+<p>Look at the largest values: they tell you which rows and which columns carry the shared signal. Changing the sign of a component in all datasets at once changes nothing, so compare signs within a component, not between fits.</p>
+
+<h3>Scores: where each individual stands</h3>
+<p><code>fit.block_score</code> has the shape individuals × datasets × components. If a component is truly shared, an individual with a high score in one dataset has a high score in the others.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>scores = fit.block_score[:, :, 0]          <span class="c"># component 0</span>
+print(np.corrcoef(scores.T).round(2))</pre><pre class="out">[[1.   0.82 0.87]
+ [0.82 1.   0.86]
+ [0.87 0.86 1.  ]]</pre></div>
+<figure><div><img src="figures/scores.svg" alt="Three scatter plots of the scores of component 0, one for each pair of datasets. All three show a strong positive relation."></div><figcaption>Scores of component 0 for the 100 individuals, for each pair of datasets.</figcaption></figure>
+<p><code>fit.global_score</code> is the average over the datasets: one number per individual and component, ready to relate to other variables.</p>
+</section>
+
+<section id="precision"><h2>Measure the precision</h2>
+<p>The bootstrap resamples the individuals, fits again each time, and gives confidence intervals.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>boot = tm.mcca_boot(x, fit, target=<span class="s">"</span><span class="s">v</span><span class="s">"</span>, nboot=200, rng=1)
+ci = tm.mcca_boot_ci(boot, level=0.95, type=<span class="s">"</span><span class="s">percentile</span><span class="s">"</span>)
+print(ci.v[0, 1].percentile.round(2))      <span class="c"># dataset 0, component 1</span></pre><pre class="out">[[-0.65 -0.41]
+ [ 0.42  0.73]
+ [ 0.22  0.47]
+ [-0.56 -0.19]
+ [ 0.04  0.31]
+ [ 0.07  0.36]]</pre></div>
+<figure><div><img src="figures/intervals.svg" alt="95 percent bootstrap intervals for the six weights of dataset 0 in component 1."></div><figcaption>95% intervals for the six weights of dataset 0 in component 1: estimate, lower and upper bound. All six exclude zero.</figcaption></figure>
+<p>For a dataset with several modes the intervals are for the entries of the weight array, so <code>ci.v[1, 0].percentile</code> has the shape 8 × 10 × 2. Other targets are <code>"score.cov"</code>, <code>"score.cor"</code>, <code>"noise.cov"</code> and <code>"noise.cor"</code>.</p>
+</section>
+
+<section id="options"><h2>Choose the method</h2>
+<h3>Covariance or correlation</h3>
+<p><code>mcca_cov</code> favors directions with a large variance and also works when there are more variables than individuals. <code>mcca_cor</code> ignores variance and does not depend on the units, but needs many more individuals than variables. When two datasets have together more variables than there are individuals, its solution is not unique.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>big = tm.simulate_factor_model_cov(
+    n=300, p=[5, (4, 5), (5, 4, 4)], r=2, score_cov=[4, 2], noise_cov=1, rng=1
+)
+fit_cor = tm.mcca_cor(big.x, r=2)
+print(np.corrcoef(fit_cor.block_score[:, :, 0].T).round(2))</pre><pre class="out">[[1.   0.8  0.77]
+ [0.8  1.   0.79]
+ [0.77 0.79 1.  ]]</pre></div>
+
+<h3>What makes the components different</h3>
+<p>By default the scores of two components are uncorrelated (<code>ortho="score"</code>). With <code>ortho="weight"</code> their weights are orthogonal instead. With tensors, the second choice can find stronger later components, so it is worth comparing:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>fit_w = tm.mcca_cov(x, r=2, ortho=<span class="s">"</span><span class="s">weight</span><span class="s">"</span>)
+print(fit.objective.round(2))
+print(fit_w.objective.round(2))</pre><pre class="out">[32.07 16.11]
+[32.07 17.01]</pre></div>
+
+<h3>All main options</h3>
+<div class="scroll"><table>
+<tr><th>Option</th><th>Values, default first</th><th>Meaning</th></tr>
+<tr><td><code>ortho</code></td><td><code>"score"</code>, <code>"weight"</code></td><td>Components with uncorrelated scores, or with orthogonal weights.</td></tr>
+<tr><td><code>scope</code></td><td><code>"block"</code>, <code>"global"</code></td><td>Constraints on each dataset, or on all of them together. For <code>mcca_cov</code>.</td></tr>
+<tr><td><code>w</code></td><td>a number or a matrix</td><td>Importance of each pair of datasets. By default <code>mcca_cov</code> counts all pairs of different datasets; <code>mcca_cor</code> also counts the variances.</td></tr>
+<tr><td><code>init</code></td><td><code>"cca"</code>, <code>"svd"</code>, <code>"random"</code></td><td>Starting point. You can also pass weights.</td></tr>
+<tr><td><code>optim</code></td><td><code>"bca"</code>, <code>"grad.scale"</code>, <code>"grad.rotate"</code></td><td>Algorithm. The default suits most uses.</td></tr>
+<tr><td><code>maxit</code>, <code>tol</code></td><td>1000, 1e-6</td><td>When to stop.</td></tr>
+</table></div>
+</section>
+
+<section id="check"><h2>Check a fit</h2>
+<p>The algorithm climbs to a maximum near its starting point, which may not be the highest one. Two checks are cheap. First, try other starting points and keep the best:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>starts = [tm.mcca_cov(x, r=1, init=<span class="s">"</span><span class="s">random</span><span class="s">"</span>, rng=s) <span class="k">for</span> s <span class="k">in</span> range(20)]
+best = max(f.objective[0] <span class="k">for</span> f <span class="k">in</span> starts)
+print(best.round(2), fit.objective[0].round(2))</pre><pre class="out">32.07 32.07</pre></div>
+<p>Second, <code>kkt</code> measures how far the solution is from satisfying the optimality conditions. Compared with the size of the gradient, the residual should be small. This check is meant for fits with <code>ortho="weight"</code>, or for the first component.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre>k = tm.kkt(x, fit_w)
+size = np.linalg.norm(k.grad_objective, axis=0)
+print(np.linalg.norm(k.residuals, axis=0) &lt; 0.001 * size)</pre><pre class="out">[ True  True]</pre></div>
+</section>
+
+<section id="speed"><h2>Repeat and speed up</h2>
+<ul>
+<li>Pass <code>rng=1</code>, or any integer, to get the same random numbers every time.</li>
+<li>Pass <code>n_jobs=-1</code> to <code>permutation_test</code> or <code>mcca_boot</code> to use all processors. The results do not depend on <code>n_jobs</code>.</li>
+<li>Start with few permutations to see how many components matter, then test only those with many.</li>
+</ul>
+</section>
+
+<section id="errors"><h2>When something goes wrong</h2>
+<div class="scroll"><table>
+<tr><th>Message</th><th>What to do</th></tr>
+<tr><td>All components of 'x' must have the same dimension in the last mode.</td><td>The individuals are not on the last axis, or their number differs. Print the shapes, then use <code>np.moveaxis</code>.</td></tr>
+<tr><td>'x' must be a list of arrays.</td><td>You passed one array. Put the datasets in a list; at least two are needed.</td></tr>
+<tr><td>The data arrays in 'x' must not contain NaN values.</td><td>Remove the individuals with missing values from all datasets, or fill the values.</td></tr>
+<tr><td>The gradient-based methods do not support orthogonality constraints on canonical scores …</td><td>With several components, add <code>ortho="weight"</code>, or use the default <code>optim="bca"</code>.</td></tr>
+</table></div>
+</section>
+
+<section id="functions"><h2>All functions</h2>
+<p>Each one has a full description in Python: <code>help(tm.mcca_cov)</code>.</p>
+<div class="scroll"><table>
+<tr><th>To</th><th>Use</th></tr>
+<tr><td>fit</td><td><code>mcca_cov</code>, <code>mcca_cor</code></td></tr>
+<tr><td>choose the number of components</td><td><code>permutation_test</code></td></tr>
+<tr><td>get confidence intervals</td><td><code>mcca_boot</code>, <code>mcca_boot_ci</code></td></tr>
+<tr><td>check a fit</td><td><code>kkt</code>, <code>hessian</code></td></tr>
+<tr><td>choose a starting point</td><td><code>mcca_init_cca</code>, <code>mcca_init_svd</code>, <code>mcca_init_random</code></td></tr>
+<tr><td>apply weights to data</td><td><code>canon_scores</code>, <code>scale_v</code>, <code>check_arguments</code></td></tr>
+<tr><td>evaluate the objective</td><td><code>objective_cov</code>, <code>objective_cor</code>, <code>objective_gradient</code></td></tr>
+<tr><td>simulate</td><td><code>simulate_factor_model_cov</code>, <code>simulate_factor_model_cor</code>, <code>simulate_v</code></td></tr>
+<tr><td>work with tensors</td><td><code>outer_prod</code>, <code>tnsr_vec_prod</code>, <code>tnsr_mat_prod</code>, <code>tnsr_rk1</code>, <code>tnsr3d_rk1</code>, <code>tnsr_rk1_expand</code>, <code>tnsr_rk1_nrm</code>, <code>tnsr_rk1_cp</code>, <code>hosvd</code></td></tr>
+</table></div>
+<h3>If you know the R package</h3>
+<p>Names are the same with underscores in place of dots: <code>mcca.cov</code> is <code>mcca_cov</code>, <code>fit$block.score</code> is <code>fit.block_score</code>. Numbering starts at 0, so <code>fit$v[[2, 1]]</code> is <code>fit.v[1, 0]</code>. Use <code>rng=</code> in place of <code>set.seed()</code> and <code>n_jobs=</code> in place of <code>parallel</code>.</p>
+</section>
+
+</main>
+</div>
+
+<footer class="wrap"><div><span>David Degras, Yiming Shen</span><span>GPL-3</span><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
+<script src="guide.js"></script>
+</body>
+</html>

@@ -23,6 +23,10 @@ measured on the same individuals and some of them are tensors
 each trial. It works on the arrays as they are, without flattening them into
 long vectors.
 
+David Degras, Yiming Shen
+
+**Introduction and user guide: [yiming-s.github.io/tensorMCCA-py](https://yiming-s.github.io/tensorMCCA-py/)**
+
 It is the Python port of the R package
 [tensorMCCA](https://github.com/ddegras/tensorMCCA) by David Degras, and it
 is [checked against it](#relation-to-the-r-package) function by function.
@@ -269,5 +273,6 @@ GitHub shows a ready-made reference under *Cite this repository* (from
 
 ## License and credits
 
-GPL-3, as the R package. The original R package is by David Degras, its
-author and maintainer. This port is by Yiming Shen.
+GPL-3, as the R package. Authors: David Degras and Yiming Shen. David Degras
+is the author and maintainer of the original R package; Yiming Shen wrote the
+Python port.
