@@ -17,7 +17,7 @@ nav .name { margin-right: auto; }
 /* introduction: cover. It always fits in the window; on phones it is as long as it needs to be. */
 .hero { background: var(--ground); overflow: hidden; }
 .hero a:hover { background: none; }
-.hero .wrap { display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 540px; max-height: 960px; }
+.hero .wrap { display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 540px; max-height: min(960px, 50vw + 150px); }
 .hero nav { order: 0; }
 .say { order: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
 .say p { margin: 0; }
