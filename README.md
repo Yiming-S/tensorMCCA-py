@@ -17,7 +17,9 @@ and bootstrap confidence intervals (basic, percentile, normal).
 The port follows the R code function by function, with the same algorithms,
 defaults and tolerances, and is checked against the R package: on the same
 data the two give the same results up to rounding errors. The differences
-that were made on purpose are listed in [docs/porting-notes.md](docs/porting-notes.md).
+that were made on purpose are listed in [docs/porting-notes.md](docs/porting-notes.md);
+one of them corrects the algorithm of `mcca.cor` (the solutions returned
+satisfy the orthogonality constraints).
 
 ## Installation
 

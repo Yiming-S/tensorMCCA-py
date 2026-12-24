@@ -34,66 +34,109 @@ two packages on the same draws, recorded in R and replayed in Python.
 
 ## Where the Python code departs from the R code
 
-Each item was checked by running the R package (version of December 2026,
-R 4.4.2).
+Each item was checked by running the R package (fork `main` at commit
+`3643e4b`, R 4.4.2). Every place is marked in the code with the tag `R-DIFF`
+and the identifier used below (`grep -rn "R-DIFF" src`). The full comparison,
+function by function, with the measured differences, is in
+[mirror-report.md](mirror-report.md) (in Chinese).
 
-### 1. The R code stops with an error, or its result is not determined: Python implements the intent
+### Switches
 
-Fitting functions:
+The departures that change numerical results each have a switch in
+`tensormcca/_compat.py`. A switch is off by default; turned on, it gives the
+behavior of the R code. The tests that compare results with R (their names
+contain `matches_r`) run with all switches on, so they check the port itself:
+in that mode the two packages agree to rounding errors, with the same numbers
+of iterations, in every reference case where the R result is determined.
 
-| R function | What happens in R | Python |
+### F1. Correction of the R algorithm: the starting point of `mcca_cor`
+
+`mcca.cor.bca` returns the best point it has seen, **starting point
+included**, and assumes that the starting point satisfies the orthogonality
+constraints on scores. A start obtained by rank-1 approximation need not
+satisfy them when the weights are tensors of order 2 or more. If no later
+point has a larger objective value (typical from the third component on), R
+returns the starting point: its scores are correlated with those of the
+previous components (correlations of 0.08 to 0.56 in the reference fits) and
+its objective value is too large.
+
+In this package the starting point is a candidate only if it satisfies the
+constraints (switch `START`). This changes 11 of the 45 reference fits of
+`mcca.cor`, all with `ortho = "score"`; in these fits the components
+calculated before the first corrected one are unchanged. Bootstrap refits
+with correlations and constraints on scores change accordingly. The
+permutation test is not affected (its starting points are projected on the
+constraints).
+
+### D. Other departures that change numerical results
+
+| Id | Function | R | Python (default) | Switch |
+|---|---|---|---|---|
+| D1 | `mcca_init_cca` | Singular values are compared to `1e-14` whatever the scale of the data. For rank-deficient data (always the case after deflation) the singular values that are zero up to rounding are kept or dropped depending on the scale of the data and on rounding; when kept they give meaningless candidates. | Singular values below `1e-8` times the largest one are dropped (the rule of `mcca.init.svd`). | `SINGULAR_VALUES` |
+| D2 | `tnsr3d_rk1` | When a tensor of order 3 has a mode of dimension 2 or less, the start of the iterations is scaled by the whole vector of singular values, recycled (with a warning), instead of the first one. | The first singular value is used. Results differ from R by 1e-6 to 1e-3 in this case. | `RANK1_START` |
+| D3 | `optim1d_cov`, `mcca_cov_bca_global` | When the constraints of a block are all zero, the first direction of the search space is dropped. | No constraint is applied. | `ZERO_CONSTRAINTS` |
+| D4 | `optim2d_cov` | With nonzero weights on the variances and a first mode of dimension 1, the data are laid out in the wrong order. | The general formula is used. | `LAYOUT` |
+| D5 | `simulate_v` | With the `"cyclical"` or `"random"` constraints and about 5 tensors or more, the sign of some vectors is the sign of a rounding error. | Such a sign is taken as positive (no switch: the R result is itself not reproducible). | |
+| D6 | `mcca_cor` | The options of the CCA start (`k`, `optim`) are read from `control` instead of `control$init`. | They are read from `control["init"]`. | `CONTROL` |
+| D7 | all | The rank of a matrix is decided on its columns in their order. | It is decided on a pivoted decomposition; the two rules can differ only for a column whose independent part is about `1e-7` times its norm. `kkt` uses the rule of R. | |
+
+Singular value and eigenvalue decompositions use LAPACK where R uses
+RSpectra: the results agree to rounding errors, but the arbitrary signs of
+singular vectors can differ.
+
+### E. The R code stops with an error and Python returns a result
+
+| Id | Function | In R |
 |---|---|---|
-| `mcca.init.cca` | Singular values are compared to `1e-14` whatever the scale of the data. Data that are rank deficient (always the case after deflation, i.e. for the components after the first with constraints on scores) have singular values that are zero up to rounding errors; they are kept or dropped depending on the scale of the data and on rounding, and when kept they give meaningless candidates. With objective `"cor"` the results of `mcca.cor` then change with the scale of the data and from run to run. | Singular values below `1e-8` times the largest one are dropped (the rule of `mcca.init.svd`). The results do not depend on the scale of the data. |
-| `tnsr3d.rk1` | When a tensor of order 3 has a mode of dimension 2 or less, the start of the iterations is scaled by the whole vector of singular values instead of the first one (with a warning about recycling). This changes the starting weights for objective `"cor"` and for the global scope. | The first singular value is used. Results can differ slightly from R in this case. |
-| `optim.gen.cor` | `mcca.cor` stops with an error when a dataset has order 5 or more (canonical weights of order 4 or more). | The objective monitored is the linear form, as for orders 2 and 3. |
-| `separable` | `mcca.init.svd` with objective `"cor"` stops when some weights off the diagonal of `w` are zero (R 4.3 and later). | The test is applied to all zero weights. |
-| `mcca.cov`, `mcca.cor`, `mcca.init.random`, `set.ortho.mat` | A dataset given as a vector stops these functions in several cases (starting weights given by the user, random start, constraints on weights with more than one component). | A vector is a dataset with one variable everywhere. |
-| `optim1D.cov`, `mcca.cov.bca.global` | When the constraints of a block are all zero, the first direction of the search space is dropped. | No constraint is applied. |
-| `optim2D.cov` | With nonzero weights on the variances and a dataset whose first mode has dimension 1, the data are laid out in the wrong order. The special case with no objective returns a list of the wrong length. | The general formulas are used. |
-| `tnsr.rk1` | For order 4 or more, the result is `NaN` if the core of the starting decomposition is negative. | The absolute value is used and the sign goes to the first vector. |
-| `mcca.cor` | The options of the CCA start (`k`, `optim`) are read from `control` instead of `control$init`. | They are read from `control["init"]`. |
-| `mcca.cov` | With `init = "svd"`, an option `optim` in `control$init` is passed to a function that does not have this argument. | The option is ignored. |
+| E1 | `optim_gen_cor` | `mcca.cor` stops when a dataset has order 5 or more (R 4.3 and later). |
+| E2 | `separable` | `mcca.init.svd` with objective `"cor"` stops when weights off the diagonal of `w` are zero (R 4.3 and later). |
+| E3 | several | A dataset given as a vector stops `mcca.cov` and `mcca.cor` when starting weights are given, `mcca.init.random`, and `set.ortho.mat` (constraints on weights with more than one component). |
+| E4 | `tnsr_rk1`, `tnsr3d_rk1` | The result is `NaN` for order 4 or more when the core of the starting decomposition is negative; `maxit = 0` stops the functions. |
+| E5 | `optim2d_cov` | The special case without objective returns a list of the wrong length. |
+| E6 | `mcca_cov` | With `init = "svd"`, an option `optim` in `control$init` is passed to a function without this argument. |
+| E7 | `mcca_init_cca` | A dataset reduced to zero by deflation gives a subscript out of bounds. |
+| E8 | `optim1d_cov` | `uniroot` stops when rounding gives the same sign at both ends of its interval. |
+| E9 | `mcca_boot`, `mcca_boot_ci` | A name repeated in `target` or `type` stops the function. |
+| E10 | `simulate_factor_model_*` | `n = 1` with `r > 1` stops the correlation model; a `p` that is not a list stops the functions when it has several dimensions. |
+| E11 | `scale_v` | An undefined variance of the scores stops the function; Python returns zero weights. |
+| E12 | several | Arguments are checked earlier (`nperm`, `nboot`, the fit passed to `permutation_test`, `kkt` and `hessian`), so an invalid value gives a clear error. |
 
-Other functions:
+### I. Interface
 
-| R function | What happens in R | Python |
-|---|---|---|
-| `mcca.boot`, `mcca.boot.ci` | A name repeated in `target` or `type` stops the function. | Repeated names are accepted. |
-| `mcca.boot` | The warning about a covariance matrix that is not positive semidefinite is also given when the correction is turned off. | The warning is given only when the correction is on. |
-| `mcca.boot.ci` | For the canonical weights, only the intervals have the dimensions of the tensor; `bias` and `se` are plain vectors. | All have the dimensions of the tensor. |
-| `simulate.v` | With the `"cyclical"` or `"random"` constraints and about 5 tensors or more, the sign of some vectors is the sign of a rounding error. | Such a sign is taken as positive. The simulated weights can then differ from those of R; both satisfy the constraints. |
-| `simulate.factor.model.cor` | Stops when `n = 1` and `r > 1`. | Returns a model. |
-| `simulate.factor.model.*` | A `p` that is not a list stops the functions when it has several dimensions. | It is taken as one dataset. |
-| `tnsr.vec.prod` | Returns a one-column matrix when one mode is left. | Returns a one-dimensional array. |
+- Functions that draw random numbers have an argument `rng`.
+- `parallel` is replaced by `n_jobs`; a missing `joblib` is an error.
+- Indices start at 0 (modes in `control["ortho"]["cnstr"]` and in
+  `call_args["ortho_cnstr"]`, `call_args["comp_order"]`, numbers in messages).
+- `tnsr_vec_prod` returns a one-dimensional array when one mode is left (R: a
+  one-column matrix).
+- In the result of `mcca_boot_ci` the item `normal-debiased` is named
+  `normal_debiased` and the attribute `"nvalid"` is an item.
+- The warning of `mcca_boot` about a covariance matrix that is not positive
+  semidefinite is given only when the correction is on.
 
-Arguments are checked earlier in a few places (for instance `nperm`, `nboot`,
-the fit passed to `permutation_test`, `kkt` and `hessian`), so that an invalid
-value gives a clear error instead of a failure further on.
+The names, order and shapes of everything the functions return are otherwise
+those of R.
 
-The internal R functions `check.solution`, `reorient`, `tnsr.rk1.wrapper`,
-`tnsr.rk1.score` and `cosine.dist` are not called anywhere in the R package
-and are not ported. The script `simulations.functions.R`, which is not part
-of the R package, is not ported either.
-
-### 2. The R code gives a definite result that looks unintended: Python gives the same result
-
-These behaviors are reproduced so that the two packages agree. They are the
-places to change, in both packages, if the R package is corrected.
+### R behaviors that look unintended and are reproduced as they are
 
 | R function | Behavior (same in Python) |
 |---|---|
-| `mcca.cor.bca` | The algorithm returns the best point it has seen, **starting point included**, and the starting point need not satisfy the orthogonality constraints on scores when the weights are tensors of order 2 or more. If no later point has a larger objective value (typical from the third component on), the starting point is returned: its scores are correlated with those of the previous components and its objective value is too large. `tests/test_mcca.py::test_cor_keeps_its_start` shows a case. |
-| `mcca.cov` with `ortho = "score"` | With tensor datasets, the components after the first often have a very small objective value compared with `ortho = "weight"` (the data are deflated before the next component is calculated). |
+| `mcca.cov` with `ortho = "score"` | With tensor datasets, the components after the first often have a very small objective value compared with `ortho = "weight"`. |
 | `optim3D.cor` | Each call makes a single pass over the three modes (the convergence test is met in the first iteration). |
-| `optim1D.cov`, `optim2D.cor` | For a dataset with a mode of dimension 1 and constraints on scores, a quantity that is zero up to rounding errors is compared to `1e-14`: after the first component the weights of this dataset are either kept or set to zero depending on rounding errors (R and Python can differ here). |
+| `optim1D.cov`, `optim2D.cor` | For a dataset with a mode of dimension 1 and constraints on scores, a quantity that is zero up to rounding errors is compared to `1e-14`: after the first component the weights of this dataset are kept or set to zero depending on rounding errors. |
 | `optim.gen.cov` | With nonzero weights on the variances and datasets of order 4 or more, the block update is sensitive to perturbations of the order of rounding errors. |
 | `separable` | With more than 3 datasets, a matrix `w` whose diagonal is free is never found separable. |
-| `mcca.init.svd`, `mcca.init.cca` | When they are called directly, a scalar `w` is replaced by a matrix of ones. The greedy search of `mcca.init.cca` (more than 5 datasets) depends on the arbitrary signs of singular vectors. |
-| `mcca.init.svd` | With groups of datasets that are not linked by any weight, the start of all groups but one is arbitrary. |
+| `mcca.init.svd`, `mcca.init.cca` | Called directly, they replace a scalar `w` by a matrix of ones. The greedy search of `mcca.init.cca` (more than 5 datasets) depends on the arbitrary signs of singular vectors. With groups of datasets not linked by any weight, the SVD start of all groups but one is arbitrary. |
 | `simulate.v` | With `r = 1` the option `ortho` is not set to `"none"` (the statement that should do it is a comparison). |
 | `simulate.factor.model.*` | A numeric matrix given for `noise.cov` or `x.cov` is read as a vector of variances. |
 
-### 3. Where results can differ although both are right
+All functions of the R package have a counterpart, including the five
+internal functions that the package does not call (`check.solution`,
+`reorient`, `tnsr.rk1.wrapper`, `tnsr.rk1.score`, `cosine.dist`, in
+`tensormcca/_unused.py`). The script `simulations.functions.R`, which is not
+part of the R package, is not ported.
+
+### Where results can differ although both are right
 
 - The sign of a canonical component (all datasets linked by nonzero weights
   change sign together) is arbitrary.
