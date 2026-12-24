@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-only" }
 authors = [
+    { name = "David Degras" },
     { name = "Yiming Shen" },
 ]
 maintainers = [

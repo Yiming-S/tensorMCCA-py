@@ -4,6 +4,8 @@ type: software
 title: "tensorMCCA-py"
 abstract: "Tensor-based multiple canonical correlation analysis in Python: a port of the R package tensorMCCA by David Degras."
 authors:
+  - family-names: "Degras"
+    given-names: "David"
   - family-names: "Shen"
     given-names: "Yiming"
     orcid: "https://orcid.org/0009-0004-6282-3755"
