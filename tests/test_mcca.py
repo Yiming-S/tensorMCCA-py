@@ -20,24 +20,24 @@ def _run(case):
 
 
 def _expectation(cid):
-    """How closely a case can agree with R (see docs/porting-notes.md).
+    """How closely a case can agree with R.
 
-    Returns the tolerances on the objective values (relative) and on the
-    canonical tensors, and the number of components to compare (None: all).
+    The comparisons run with the behavior of the R code (see conftest.py),
+    so every case must agree with R to rounding errors, except where the R
+    result itself is not determined. Returns the tolerances on the objective
+    values (relative) and on the canonical tensors, and the number of
+    components to compare (None: all).
     """
-    if " S " in cid:
-        # 3-way weights with a mode of dimension 2: the R function starts
-        # its rank-1 approximations from a wrongly scaled point
-        return 2e-3, 5e-2, None
     if "greedy" in cid:
-        # the greedy search of the start depends on arbitrary signs
+        # the greedy search of the start depends on the arbitrary signs of
+        # the singular vectors, which differ between RSpectra and LAPACK
         return 1e-3, 5e-2, 1
     if cid.startswith(("cov E block", "cor E")):
         # datasets with modes of dimension 1: after the first component the
         # R result depends on rounding errors (a quantity that is zero in
         # exact arithmetic is compared to 1e-14)
-        return 1e-6, 5e-4, 1
-    return 1e-6, 5e-4, None
+        return 1e-7, 1e-6, 1
+    return 1e-7, 1e-6, None
 
 
 @pytest.mark.parametrize("case", REF["fits"], ids=lambda c: scalar(c["id"]))
@@ -57,9 +57,11 @@ def test_fit_matches_r(case):
     if scalar(case["fn"]) == "mcca.cov":
         assert np.allclose(fit.block_score, tm.canon_scores(x, fit.v), atol=1e-8)
     else:
-        # the scores returned by mcca_cor are those of the deflated data;
-        # they are the scores of the returned weights only if these weights
-        # satisfy the orthogonality constraints (see test_cor_keeps_its_start)
+        # with the behavior of the R function (used in this comparison) the
+        # scores returned by mcca_cor are those of the deflated data; they
+        # are the scores of the returned weights only if these weights
+        # satisfy the orthogonality constraints (see
+        # test_correction_of_the_start)
         var = np.mean(fit.block_score**2, axis=0)
         assert np.all(np.isclose(var, 1.0) | np.isclose(var, 0.0))
     assert np.allclose(fit.global_score, fit.block_score.mean(axis=1))
@@ -77,9 +79,10 @@ def test_fit_matches_r(case):
     keep = [l for l in range(ncomp) if robj[l] > 1e-8 * max(robj[0], 1e-300)]
     if keep:
         assert tensor_distance(fit.v[:, keep], vmat(rf["v"])[:, keep]) < tol_v
-    if ncomp == r and tol_obj <= 1e-6:
+    if ncomp == r:
+        # same order of the components and same numbers of iterations
         assert list(fit.call_args["comp_order"]) == [int(k) - 1 for k in rf["comp_order"]]
-        assert np.max(np.abs(fit.iters - np.array(rf["iters"], dtype=int))) <= 2
+        assert list(fit.iters) == [int(k) for k in rf["iters"]]
 
 
 # ------------------------------------------------------------- constraints
@@ -325,21 +328,95 @@ def test_verbose(capsys):
     assert "Component 1" in out and "Iteration 0" in out and "Objective" in out
 
 
-def test_cor_keeps_its_start():
-    # Behavior of the R function reproduced as it is: the block coordinate
-    # ascent for correlations keeps the best point seen, starting point
-    # included, and the starting point need not satisfy the orthogonality
-    # constraints on scores. When no later point has a larger objective
-    # value, the starting point is returned (see docs/porting-notes.md).
+# ------------------------------------------------- correction of mcca_cor
+
+COR_FITS = [c for c in REF["fits"] if scalar(c["fn"]) == "mcca.cor"]
+
+
+def _score_correlations(x, v):
+    """Largest absolute correlation between the scores of two components of
+    the same dataset, for each pair of components (r x r array)."""
+    score = tm.canon_scores(x, v)
+    n, m, r = score.shape
+    out = np.zeros((r, r))
+    for i in range(m):
+        s = score[:, i, :]
+        sd = np.sqrt(np.sum(s * s, axis=0))
+        ok = sd > 1e-10 * max(sd.max(), 1e-300)
+        cor = np.zeros((r, r))
+        cor[np.ix_(ok, ok)] = (s[:, ok].T @ s[:, ok]) / np.outer(sd[ok], sd[ok])
+        out = np.maximum(out, np.abs(cor - np.diag(np.diag(cor))))
+    return out
+
+
+@pytest.mark.parametrize("case", COR_FITS, ids=lambda c: scalar(c["id"]))
+def test_cor_solutions_satisfy_their_constraints(case):
+    """Default behavior (the correction is on)."""
+    x, kwargs, fit = _run(case)
+    r = fit.objective.size
+    # the scores returned are the scores of the weights returned
+    assert np.allclose(fit.block_score, tm.canon_scores(x, fit.v), atol=1e-8)
+    if kwargs.get("ortho", "score") == "score":
+        assert np.max(_score_correlations(x, fit.v), initial=0.0) < 1e-8
+    elif r > 1:
+        modes = fit.call_args["ortho_cnstr"]
+        for i in range(len(x)):
+            for k in range(r):
+                for l in range(k + 1, r):
+                    for mode in modes[i, k, l]:
+                        a, b = fit.v[i, k][mode], fit.v[i, l][mode]
+                        assert abs(a @ b) <= 1e-8 * np.linalg.norm(a) * np.linalg.norm(b)
+
+
+@pytest.mark.parametrize("case", COR_FITS, ids=lambda c: scalar(c["id"]))
+def test_correction_changes_only_the_infeasible_solutions(case, monkeypatch):
+    """The correction leaves a fit as it is up to the first component whose
+    R solution violates the constraints."""
+    from tensormcca import _compat
+
+    x, kwargs, fit = _run(case)
+    monkeypatch.setattr(_compat, "START", True)
+    _, _, rfit = _run(case)
+    r = rfit.objective.size
+    violation = _score_correlations(x, rfit.v)
+    order = list(rfit.call_args["comp_order"])  # order of calculation
+    by_calc = [order.index(c) for c in sorted(order)]
+    # first component, in the order of calculation, that is correlated with
+    # an earlier one
+    bad = next((j for j in range(r) if kwargs.get("ortho", "score") == "score"
+                and any(violation[by_calc[j], by_calc[k]] > 1e-6 for k in range(j))), r)
+    if bad == r:
+        # nothing to correct: the two fits are the same
+        assert np.array_equal(fit.objective, rfit.objective)
+        assert tensor_distance(fit.v, rfit.v) == 0
+        return
+    # the components calculated before are the same
+    porder = list(fit.call_args["comp_order"])
+    for c in sorted(order)[:bad]:
+        a, b = porder.index(c), order.index(c)
+        assert fit.objective[a] == rfit.objective[b]
+        assert tensor_distance(fit.v[:, [a]], rfit.v[:, [b]]) == 0
+    # the corrected component has a smaller objective value than the
+    # infeasible point that the R algorithm returns
+    c = sorted(order)[bad]
+    assert fit.objective[porder.index(c)] < rfit.objective[order.index(c)]
+
+
+def test_correction_of_the_start(monkeypatch):
+    """The case described in docs/porting-notes.md."""
+    from tensormcca import _compat
+
     x = dataset(REF, "C")
     fit = tm.mcca_cor(x, r=3)
-    order = list(fit.call_args["comp_order"])
-    second, third = order.index(1), order.index(2)
-    n = x[0].shape[-1]
-    score = tm.canon_scores(x, fit.v)
-    cor = lambda i, k, l: abs(float(score[:, i, k] @ score[:, i, l])) / n
-    assert max(cor(i, order.index(0), second) for i in range(4)) < 1e-8
-    assert max(cor(i, order.index(0), third) for i in range(4)) > 0.1
+    assert np.max(_score_correlations(x, fit.v)) < 1e-8
+    assert np.allclose(fit.objective, [13.4007, 12.2159, 4.9342], atol=1e-3)
+    # behavior of the R function: the starting point of the third component
+    # is returned although its scores are correlated with the previous ones
+    monkeypatch.setattr(_compat, "START", True)
+    rfit = tm.mcca_cor(x, r=3)
+    assert np.allclose(rfit.objective, [13.4007, 12.2159, 8.5509], atol=1e-3)
+    assert np.max(_score_correlations(x, rfit.v)) > 0.5  # correlation 0.55
+    assert not np.allclose(rfit.block_score, tm.canon_scores(x, rfit.v), atol=1e-3)
 
 
 def test_high_order_data():

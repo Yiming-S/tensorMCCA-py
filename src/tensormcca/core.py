@@ -125,6 +125,8 @@ def _scale_vmat(vmat, type="norm", scope="block", x=None):
         sd = np.mean(score**2, axis=0) - np.mean(score, axis=0) ** 2
         sd = np.sqrt(np.maximum(sd, 0.0))
         with np.errstate(invalid="ignore"):
+            # R-DIFF E11: an undefined variance gives zero weights (the R
+            # function stops with an error)
             zero = (nrmt < eps) | (sd < eps) | ~np.isfinite(sd)
         for i in range(m):
             for l in range(r):
@@ -222,6 +224,7 @@ def check_arguments(x, v=None, w=None, **kwargs):
         raise TypeError("Components of 'x' must be numerical arrays.") from err
     if any(xi.ndim == 0 for xi in xs):
         raise TypeError("Components of 'x' must be numerical arrays.")
+    # R-DIFF E3: a vector is a dataset with one variable in all functions
     xs = [xi.reshape(1, -1) if xi.ndim == 1 else xi for xi in xs]
     if v is not None and not isinstance(v, (list, tuple, np.ndarray)):
         raise TypeError("Argument 'v' must be left unspecified (None) or be a list.")

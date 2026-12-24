@@ -153,6 +153,7 @@ def _as_matrix(a, name):
 _ZERO_PIVOT = 1e-10  # relative size below which a pivot entry is taken as zero
 
 
+# R-DIFF D5 (see docs/porting-notes.md)
 def _reflection_sign(pivot, norm):
     """Sign of a Householder reflection: the sign of the pivot entry.
 

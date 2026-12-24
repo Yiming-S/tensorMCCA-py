@@ -7,6 +7,7 @@ from itertools import product
 
 import numpy as np
 
+from . import _compat
 from ._optim import optim_block_cor, optim_block_cov
 from ._utils import (
     Bunch,
@@ -224,6 +225,9 @@ def mcca_cov_bca_global(x, v, w, ortho, sweep, maxit, tol, verbose, rng=None):
                     continue  # degenerate case
                 if rank > 0:
                     qq = qnull
+                elif _compat.ZERO_CONSTRAINTS:
+                    qq = np.eye(vortho.shape[0])[:, 1:]
+                # R-DIFF D3: otherwise no constraint if the rank is zero
 
             # Update canonical vectors and objective value
             if separable_w:
@@ -286,6 +290,26 @@ def _scale_list(v, type, scope, x=None):
 # ---------------------------------------------------------------------------
 
 
+def _satisfies(v, cc, tol=1e-8):
+    """True if the canonical tensors are orthogonal to their constraints.
+
+    ``cc[i]`` is ``None`` or the array of the constraints of dataset ``i``
+    (last axis = constraints). The test is on the cosine of the angle
+    between the canonical tensor and each constraint, so it does not depend
+    on the scale of the data or of the weights.
+    """
+    for vi, ci in zip(v, cc):
+        if ci is None:
+            continue
+        d = len(vi)
+        cp = np.atleast_1d(tnsr_vec_prod(ci, vi, list(range(d))))
+        nrmv = np.prod([np.sqrt(np.sum(vk * vk)) for vk in vi])
+        nrmc = np.sqrt(np.sum(ci * ci, axis=tuple(range(d))))
+        if not np.all(np.abs(cp) <= tol * nrmv * nrmc):
+            return False
+    return True
+
+
 def mcca_cor_bca(x, v, w, ortho, sweep, maxit, tol, verbose, rng=None):
     """Maximize the sum of correlations one dataset at a time.
 
@@ -302,14 +326,20 @@ def mcca_cor_bca(x, v, w, ortho, sweep, maxit, tol, verbose, rng=None):
     objective = [objective_internal(x, v, w)]
     _say(verbose, 0, objective[0])
 
-    # The next two lines assume that the starting point is feasible,
-    # which is enforced in mcca_cor
+    cc = [_stack_constraints(ortho, i) for i in range(m)]
+
+    # The best point seen is returned.
+    # R-DIFF F1, CORRECTION OF THE R ALGORITHM (see _compat.START): the
+    # starting point is a candidate only if it satisfies the orthogonality
+    # constraints. The R function takes it in any case, and then returns a
+    # solution that violates the constraints when no later point has a larger
+    # objective value. All later points satisfy the constraints.
     vbest = _copy(v)
-    objective_best = objective[0]
+    start_ok = _compat.START or _satisfies(v, cc)
+    objective_best = objective[0] if start_ok else -np.inf
 
     score = np.zeros((n, m))  # canonical scores <X_it, v_i>
     idxi = list(range(m))
-    cc = [_stack_constraints(ortho, i) for i in range(m)]
     if sweep == "random":
         rng = as_rng(rng)
     lastidx = None
@@ -355,6 +385,11 @@ def mcca_cor_bca(x, v, w, ortho, sweep, maxit, tol, verbose, rng=None):
             1.0, objective[it - 1]
         ):
             break
+
+    if objective_best == -np.inf:
+        # no point with a defined objective value after the starting point
+        vbest = _copy(v)
+        objective_best = objective[it]
 
     vmat = new_vmat(m, 1)
     for i in range(m):

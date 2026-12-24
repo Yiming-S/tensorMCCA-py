@@ -263,6 +263,8 @@ def separable(x, freediag=False):
         # If element (i,j) is zero, then i-th or j-th column must be zero
         # for the matrix to be separable
         test = colzero[elemzero[:, 0]] | colzero[elemzero[:, 1]]
+        # R-DIFF E2: the R function stops with an error here when several
+        # weights are zero (R >= 4.3)
         if not np.all(test) or np.all(colzero):
             return Bunch(separable=False, a=None)
         x = x[np.ix_(~colzero, ~colzero)]

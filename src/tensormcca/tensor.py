@@ -7,6 +7,7 @@ from functools import reduce
 import numpy as np
 import scipy.linalg as sla
 
+from . import _compat
 from ._utils import (
     Bunch,
     from_vmat,
@@ -399,7 +400,7 @@ def tnsr_rk1(x, scale=False, init=None, maxit=100, tol=1e-6):
         svdx = hosvd(x, 1)
         v = [f[:, 0].copy() for f in svdx["factors"]]
         core = float(np.asarray(svdx["core"]).reshape(-1)[0])
-        if core < 0:
+        if core < 0:  # R-DIFF E4: the R function returns NaN in this case
             v[0] = -v[0]
         if not scale:
             s = abs(core) ** (1.0 / d)  # vector balancing
@@ -414,7 +415,7 @@ def tnsr_rk1(x, scale=False, init=None, maxit=100, tol=1e-6):
                 nrmv = nrmv / np.prod(nrmv) ** (1.0 / d)  # vector balancing
             v = [vk / nk for vk, nk in zip(v, nrmv)]
     maxit = int(maxit)
-    if maxit <= 0:
+    if maxit <= 0:  # R-DIFF E4: the R function stops with an error
         return v
 
     objective = tnsr_vec_prod(x, v, list(range(d)))
@@ -466,20 +467,35 @@ def tnsr3d_rk1(x, scale=False, init=None, maxit=100, tol=1e-6):
     # Initialization
     if init is None:
         # Rank-1 HOSVD
-        u, s1, vt = top_svd(x.reshape((p[0], p[1] * p[2]), order="F"), 1)
+        # R-DIFF D2: the first singular value of each decomposition is used
+        # below. When a matrix has a dimension of 2 or less, the R function
+        # uses the whole vector of singular values, recycled over the entries
+        # of the vectors (with a warning).
+        mat1 = x.reshape((p[0], p[1] * p[2]), order="F")
+        u, s1, vt = top_svd(mat1, min(mat1.shape))
         v1 = u[:, 0]
-        u2, s2, vt2 = top_svd(vt[0, :].reshape((p[1], p[2]), order="F"), 1)
+        mat2 = vt[0, :].reshape((p[1], p[2]), order="F")
+        u2, s2, vt2 = top_svd(mat2, min(mat2.shape))
         v = [v1, u2[:, 0], vt2[0, :]]
         if not scale:
-            fac = (s1[0] * s2[0]) ** (1.0 / 3)
-            v = [vk * fac for vk in v]
+            if _compat.RANK1_START:
+                # behavior of the R function: all singular values of a matrix
+                # with a dimension of 2 or less, recycled over the entries
+                f1 = s1 if min(mat1.shape) <= 2 else s1[:1]
+                f2 = s2 if min(mat2.shape) <= 2 else s2[:1]
+                size = max(f1.size, f2.size)
+                fac = (np.resize(f1, size) * np.resize(f2, size)) ** (1.0 / 3)
+                v = [vk * np.resize(fac, vk.size) for vk in v]
+            else:
+                fac = (s1[0] * s2[0]) ** (1.0 / 3)
+                v = [vk * fac for vk in v]
     else:
         if len(init) != 3:
             raise ValueError("'init' must be a list of 3 vectors.")
         v = [np.asarray(vk, dtype=float).reshape(-1) for vk in init]
         with np.errstate(invalid="ignore", divide="ignore"):
             v = [vk / _norm(vk) for vk in v]
-    if maxit == 0:
+    if maxit == 0:  # R-DIFF E4: the R function stops with an error (unless scale)
         return v
 
     objective = tnsr_vec_prod(x, v, [0, 1, 2])

@@ -251,6 +251,9 @@ def set_column(vmat, l, v):
 _QR_TOL = 1e-7  # tolerance of R's qr() for the numerical rank
 
 
+# R-DIFF D7: the rank is decided on a pivoted decomposition; R processes the
+# columns in their order. The two rules can differ only for a column whose
+# independent part is within a factor of about 1e-7 of its norm.
 def _pivoted_qr(a, complete):
     """Pivoted QR of the column-normalized matrix and its numerical rank.
 

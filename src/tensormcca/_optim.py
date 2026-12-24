@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import _compat
 from ._utils import qr_null, solve_or_pinv, top_svd
 from .tensor import tnsr_rk1, tnsr_vec_prod
 
@@ -117,9 +118,13 @@ def optim1d_cov(a, b, cc):
         qq, rank = qr_null(cc)
         if rank == p:
             return np.zeros(p)
-        if rank == 0:
+        if rank == 0 and not _compat.ZERO_CONSTRAINTS:
+            # R-DIFF D3: no constraint. The R function drops the first
+            # direction of the search space in this case.
             qq = None
         else:
+            if rank == 0:
+                qq = np.eye(p)[:, 1:]
             if a is not None:
                 a = qq.T @ a
             b = qq.T @ b
@@ -160,6 +165,8 @@ def optim1d_cov(a, b, cc):
         ub = delta[0] + np.sqrt(np.sum(b * b))
         if lb < ub:
             gub = g(ub)
+            # R-DIFF E8: without a change of sign (rounding), uniroot stops
+            # with an error in R; the upper bound is used here
             lam = _zeroin(g, lb, ub, glb, gub, 1e-8) if glb * gub <= 0 else ub
         else:
             lam = ub
@@ -197,6 +204,8 @@ def optim2d_cov(v, a, b, cc, maxit=1000, tol=1e-6):
         return [u[:, 0], vt[0, :]]
 
     # Trivial case: A(t) = 0 for all t and B = 0
+    # R-DIFF E5: in the second branch the R function returns a list of the
+    # wrong length (misplaced parenthesis)
     if azero and cc is not None and not np.any(b) and northo < max(p):
         if northo < p[0]:
             qnull, _ = qr_null(cc[:, 0, :])
@@ -209,6 +218,9 @@ def optim2d_cov(v, a, b, cc, maxit=1000, tol=1e-6):
         return [e, qnull[:, 0].copy()]
 
     # MAIN LOOP
+    # R-DIFF D4: the contractions below are the general formulas. With a
+    # quadratic term and a first mode of dimension 1, the R function lays
+    # the data out in the wrong order.
     objective = np.zeros(int(maxit))
     for it in range(int(maxit)):
         # Update canonical vector in dimension 1
@@ -219,6 +231,10 @@ def optim2d_cov(v, a, b, cc, maxit=1000, tol=1e-6):
 
         # Update canonical vector in dimension 2
         aa = None if azero else np.tensordot(v[0], a, axes=([0], [0]))  # p2 x n
+        if _compat.LAYOUT and not azero and p[0] == 1:
+            # behavior of the R function: the values are laid out by rows of
+            # the individuals instead of rows of the second mode
+            aa = (a[0].T * v[0][0]).reshape(-1, order="F").reshape((p[1], n), order="F")
         bb = b.T @ v[0]
         ccmat = None if cc is None else np.tensordot(v[0], cc, axes=([0], [0]))
         v[1] = optim1d_cov(aa, bb, ccmat)
@@ -459,6 +475,7 @@ def optim_gen_cor(v, a, b, cc, maxit=1000, tol=1e-6):
             v[k] = optim1d_cor(aa, bb, ccmat)
 
         # Calculate objective
+        # R-DIFF E1: the R function stops with an error here (R >= 4.3)
         objective = float(np.sum(aa * v[d - 1]))
 
         # Check convergence

@@ -23,15 +23,17 @@ FN = {"mcca.init.svd": tm.mcca_init_svd, "mcca.init.cca": tm.mcca_init_cca}
 
 
 def _expectation(cid):
-    """How closely a case can agree with R (see docs/porting-notes.md)."""
-    if " S " in cid and ("cov.global" in cid or "cor" in cid):
-        # 3-way weights with a mode of dimension 2: the R function starts
-        # its rank-1 approximation from a wrongly scaled point
-        return 1e-2
+    """How closely a case can agree with R.
+
+    The comparisons run with the behavior of the R code (see conftest.py),
+    so every case must agree with R to rounding errors, except where the R
+    result itself is not determined.
+    """
     if "greedy" in cid and " C" in cid:
-        # the greedy search depends on the arbitrary signs of singular vectors
+        # the greedy search depends on the arbitrary signs of the singular
+        # vectors, which differ between RSpectra (R) and LAPACK
         return None
-    return 1e-6
+    return 1e-9
 
 
 @pytest.mark.parametrize("case", REF["inits"], ids=lambda c: scalar(c["id"]))

@@ -6,6 +6,7 @@ from itertools import combinations
 
 import numpy as np
 
+from . import _compat
 from ._utils import (
     as_data_list,
     as_rng,
@@ -299,11 +300,15 @@ def mcca_init_cca(x, w=None, objective="cov", scope="block", k=None, optim=None,
         if not reduce[i]:
             continue
         ui, di, vti = top_svd(xmat[i], k[i])
+        # R-DIFF D1 (see docs/porting-notes.md).
         # Singular values that are numerically zero are dropped. The R
         # function compares them to 1e-14 whatever the scale of the data;
         # the rule of mcca_init_svd (relative to the largest one) is used
         # here so that the result does not depend on rounding errors
-        pos = di > max(1e-8 * di[0], eps) if di.size else np.zeros(0, dtype=bool)
+        if _compat.SINGULAR_VALUES:
+            pos = di > eps
+        else:
+            pos = di > max(1e-8 * di[0], eps) if di.size else np.zeros(0, dtype=bool)
         if not np.all(pos):
             k[i] = int(np.sum(pos))
             ui, di, vti = ui[:, pos], di[pos], vti[pos, :]
@@ -324,7 +329,7 @@ def mcca_init_cca(x, w=None, objective="cov", scope="block", k=None, optim=None,
             if w[i, j] == 0:
                 continue
             if (reduce[i] and k[i] == 0) or (reduce[j] and k[j] == 0):
-                continue  # a dataset is zero: its candidates stay zero
+                continue  # R-DIFF E7: a dataset is zero, its candidates stay zero
             if i == j:
                 a[i][:, i] = ux[i][:, 0]
                 continue

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import _compat
 from ._bca import (
     _scale_list,
     mcca_cor_bca,
@@ -255,6 +256,8 @@ def mcca_cov(x, r=1, w=None, scope="block", ortho="score", optim="bca", init="cc
         init_args.update(_init_options(control, ("k", "optim", "maxit", "tol")))
     elif init_is_method and init == "svd":
         init_args = dict(objective="cov", scope=scope)
+        # R-DIFF E6: an option 'optim' is not passed on (it stops the R
+        # function, whose SVD start has no such argument)
         init_args.update(_init_options(control, ("k", "maxit", "tol")))
     elif init_is_method and init == "random":
         init_args = dict(objective="cov", scope=scope)
@@ -460,7 +463,14 @@ def mcca_cor(x, r=1, w=1, ortho="score", optim="bca", init="cca", maxit=1000,
     init_args = None
     if init_is_method and init == "cca":
         init_args = dict(k=None, w=w, objective="cor", scope="block", optim=None)
-        init_args.update(_init_options(control, ("k", "optim")))
+        # R-DIFF D6: the R function reads these options from 'control'
+        # instead of control$init
+        if _compat.CONTROL:
+            if isinstance(control, dict) and control.get("init") is not None:
+                init_args.update({key: control[key] for key in ("k", "optim")
+                                  if key in control})
+        else:
+            init_args.update(_init_options(control, ("k", "optim")))
     elif init_is_method and init == "svd":
         init_args = dict(objective="cor")
         init_args.update(_init_options(control, ("k",)))
