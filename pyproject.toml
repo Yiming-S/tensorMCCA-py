@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "GPL-3.0-only" }
 authors = [
-    { name = "David Degras" },
+    { name = "David Degras-Valabregue" },
     { name = "Yiming Shen" },
 ]
 maintainers = [
@@ -49,6 +49,7 @@ test = ["pytest>=7", "joblib>=1.1"]
 [project.urls]
 Homepage = "https://github.com/Yiming-S/tensorMCCA-py"
 Repository = "https://github.com/Yiming-S/tensorMCCA-py"
+Documentation = "https://yiming-s.github.io/tensorMCCA-py/"
 "R package" = "https://github.com/Yiming-S/tensorMCCA"
 
 [tool.setuptools]

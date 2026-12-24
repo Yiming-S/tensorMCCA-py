@@ -1,6 +1,6 @@
 """tensormcca: tensor-based multiple canonical correlation analysis.
 
-Python port of the R package ``tensorMCCA`` by David Degras.
+Python port of the R package ``tensorMCCA`` by David Degras-Valabregue.
 """
 
 from .bootstrap import mcca_boot, mcca_boot_ci

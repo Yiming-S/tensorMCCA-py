@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guide | tensorMCCA-py</title>
 <meta name="description" content="How to use tensormcca: arrange the data, fit, choose the number of components, read the weights, get confidence intervals.">
-<meta name="author" content="David Degras, Yiming Shen">
+<meta name="author" content="David Degras-Valabregue, Yiming Shen">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./">Introduction</a><a href="guide.html" aria-current=page>Guide</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav><h1>Guide</h1></div></header>
+<header class="top"><div class="wrap"><nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./">Introduction</a><a href="guide.html" aria-current=page>Guide</a><a href="https://yiming-s.github.io/tensorMCCA/guide.html">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav><h1>Guide</h1></div></header>
 <div class="wrap book">
 <div class="toc"><nav aria-label="Contents" style="display:block;padding:0;font:inherit"><ol><li><a href="#install">Install</a></li><li><a href="#data">Arrange your data</a></li><li><a href="#fit">Fit</a></li><li><a href="#components">Choose the number of components</a></li><li><a href="#read">Read the result</a></li><li><a href="#precision">Measure the precision</a></li><li><a href="#options">Choose the method</a></li><li><a href="#check">Check a fit</a></li><li><a href="#speed">Repeat and speed up</a></li><li><a href="#errors">When something goes wrong</a></li><li><a href="#functions">All functions</a></li></ol></nav></div>
 <main class="text">
@@ -96,6 +96,7 @@ print(ci.v[0, 1].percentile.round(2))      <span class="c"># dataset 0, componen
  [ 0.07  0.36]]</pre></div>
 <figure><div><img src="figures/intervals.svg" alt="95 percent bootstrap intervals for the six weights of dataset 0 in component 1."></div><figcaption>95% intervals for the six weights of dataset 0 in component 1: estimate, lower and upper bound. All six exclude zero.</figcaption></figure>
 <p>For a dataset with several modes the intervals are for the entries of the weight array, so <code>ci.v[1, 0].percentile</code> has the shape 8 × 10 × 2. Other targets are <code>"score.cov"</code>, <code>"score.cor"</code>, <code>"noise.cov"</code> and <code>"noise.cor"</code>.</p>
+<p>If two components have a similar strength, some bootstrap samples find them in the other order, and the intervals get wide.</p>
 </section>
 
 <section id="options"><h2>Choose the method</h2>
@@ -172,13 +173,13 @@ print(np.linalg.norm(k.residuals, axis=0) &lt; 0.001 * size)</pre><pre class="ou
 <tr><td>work with tensors</td><td><code>outer_prod</code>, <code>tnsr_vec_prod</code>, <code>tnsr_mat_prod</code>, <code>tnsr_rk1</code>, <code>tnsr3d_rk1</code>, <code>tnsr_rk1_expand</code>, <code>tnsr_rk1_nrm</code>, <code>tnsr_rk1_cp</code>, <code>hosvd</code></td></tr>
 </table></div>
 <h3>If you know the R package</h3>
-<p>Names are the same with underscores in place of dots: <code>mcca.cov</code> is <code>mcca_cov</code>, <code>fit$block.score</code> is <code>fit.block_score</code>. Numbering starts at 0, so <code>fit$v[[2, 1]]</code> is <code>fit.v[1, 0]</code>. Use <code>rng=</code> in place of <code>set.seed()</code> and <code>n_jobs=</code> in place of <code>parallel</code>.</p>
+<p>Names are the same with underscores in place of dots: <code>mcca.cov</code> is <code>mcca_cov</code>, <code>fit$block.score</code> is <code>fit.block_score</code>. Numbering starts at 0, so <code>fit$v[[2, 1]]</code> is <code>fit.v[1, 0]</code>. Use <code>rng=</code> in place of <code>set.seed()</code> and <code>n_jobs=</code> in place of <code>parallel</code>. The R version has <a href="https://yiming-s.github.io/tensorMCCA/guide.html">its own guide</a> with the same steps.</p>
 </section>
 
 </main>
 </div>
 
-<footer class="wrap"><div><span>David Degras, Yiming Shen</span><span>GPL-3</span><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
+<footer class="wrap"><div><span>David Degras-Valabregue and Yiming Shen, UMass Boston</span><span>GPL-3</span><a href="https://yiming-s.github.io/tensorMCCA/">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
 <script src="guide.js"></script>
 </body>
 </html>

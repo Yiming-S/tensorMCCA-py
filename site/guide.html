@@ -92,6 +92,7 @@ print(ci.v[0, 1].percentile.round(2))      # dataset 0, component 1
 </py>
 <fig name="intervals" alt="95 percent bootstrap intervals for the six weights of dataset 0 in component 1.">95% intervals for the six weights of dataset 0 in component 1: estimate, lower and upper bound. All six exclude zero.</fig>
 <p>For a dataset with several modes the intervals are for the entries of the weight array, so <code>ci.v[1, 0].percentile</code> has the shape 8 × 10 × 2. Other targets are <code>"score.cov"</code>, <code>"score.cor"</code>, <code>"noise.cov"</code> and <code>"noise.cor"</code>.</p>
+<p>If two components have a similar strength, some bootstrap samples find them in the other order, and the intervals get wide.</p>
 </section>
 
 <section id="options"><h2>Choose the method</h2>
@@ -173,7 +174,7 @@ print(np.linalg.norm(k.residuals, axis=0) < 0.001 * size)
 <tr><td>work with tensors</td><td><code>outer_prod</code>, <code>tnsr_vec_prod</code>, <code>tnsr_mat_prod</code>, <code>tnsr_rk1</code>, <code>tnsr3d_rk1</code>, <code>tnsr_rk1_expand</code>, <code>tnsr_rk1_nrm</code>, <code>tnsr_rk1_cp</code>, <code>hosvd</code></td></tr>
 </table></div>
 <h3>If you know the R package</h3>
-<p>Names are the same with underscores in place of dots: <code>mcca.cov</code> is <code>mcca_cov</code>, <code>fit$block.score</code> is <code>fit.block_score</code>. Numbering starts at 0, so <code>fit$v[[2, 1]]</code> is <code>fit.v[1, 0]</code>. Use <code>rng=</code> in place of <code>set.seed()</code> and <code>n_jobs=</code> in place of <code>parallel</code>.</p>
+<p>Names are the same with underscores in place of dots: <code>mcca.cov</code> is <code>mcca_cov</code>, <code>fit$block.score</code> is <code>fit.block_score</code>. Numbering starts at 0, so <code>fit$v[[2, 1]]</code> is <code>fit.v[1, 0]</code>. Use <code>rng=</code> in place of <code>set.seed()</code> and <code>n_jobs=</code> in place of <code>parallel</code>. The R version has <a href="https://yiming-s.github.io/tensorMCCA/guide.html">its own guide</a> with the same steps.</p>
 </section>
 
 </main>

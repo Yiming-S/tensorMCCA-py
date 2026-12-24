@@ -21,7 +21,8 @@ nav .name { margin-right: auto; }
 .hero .left { display: flex; flex-direction: column; justify-content: space-between; }
 .hero .lead { font-size: 25px; line-height: 1.28; font-weight: 500; margin: 14px 0 0; max-width: 19em; letter-spacing: -.01em; }
 .hero h1 { font-size: clamp(44px, 5.2vw, 67px); line-height: .95; letter-spacing: -.045em; font-weight: 500; margin: 22px 0 0 -.05em; white-space: nowrap; }
-.hero .by { font-size: 17px; line-height: 1.35; font-weight: 500; margin: 40px 0 0; }
+.hero .by { font-size: 17px; line-height: 1.35; font-weight: 500; margin: 40px 0 0; display: grid; grid-template-columns: max-content auto; column-gap: 22px; }
+.hero .by span:nth-child(even) { font-weight: 400; }
 .hero canvas { display: block; width: 100%; touch-action: pan-y; }
 .hero .hint { font-size: 15px; line-height: 1.4; margin: 14px 0 0; max-width: 46em; }
 .hero button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -85,7 +86,7 @@ footer > div { border-top: 1px solid var(--rule); padding: 20px 0 50px; font-siz
 @media (max-width: 860px) {
   body { font-size: 16.5px; }
   .wrap { padding: 0 20px; }
-  nav { gap: 18px; font-size: 15px; padding: 16px 0; }
+  nav { gap: 6px 20px; font-size: 15px; padding: 16px 0; flex-wrap: wrap; } nav .name { flex: 0 0 100%; }
   .hero .grid, .row { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .hero .lead { font-size: 22px; } .hero h1 { font-size: 12.6vw; margin-top: 16px; }
   .row { padding: 20px 0 40px; } .row:first-of-type { padding-top: 34px; }

@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tensorMCCA-py</title>
 <meta name="description" content="Multiple canonical correlation analysis for tensor data, in Python.">
-<meta name="author" content="David Degras, Yiming Shen">
+<meta name="author" content="David Degras-Valabregue, Yiming Shen">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./" aria-current=page>Introduction</a><a href="guide.html">Guide</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav>
+    <nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./" aria-current=page>Introduction</a><a href="guide.html">Guide</a><a href="https://yiming-s.github.io/tensorMCCA/">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav>
     <div class="grid">
       <div class="left">
         <p class="lead">Finds what several datasets have in common when they are measured on the same individuals and some of them are tensors.</p>
-        <div><p class="by">David Degras<br>Yiming Shen</p>
+        <div><p class="by"><span>David Degras-Valabregue</span><span>UMass Boston</span><span>Yiming Shen</span><span>UMass Boston</span></p>
         <h1>tensorMCCA-py</h1></div>
       </div>
       <div>
@@ -88,8 +88,9 @@
   <section class="row">
     <h2>Where it comes from</h2>
     <div>
-      <p>This is the Python port of the R package <a href="https://github.com/ddegras/tensorMCCA">tensorMCCA</a> by David Degras. All 28 functions are there, with the same algorithms and defaults, and the results are checked against those of the R package.</p>
+      <p>This is the Python port of the R package <a href="https://github.com/ddegras/tensorMCCA">tensorMCCA</a> by David Degras-Valabregue. All 28 functions are there, with the same algorithms and defaults, and the results are checked against those of the R package.</p>
       <p><strong>One result differs on purpose.</strong> With constraints on the scores, <code>mcca.cor</code> in R can return a component that violates them. <code>mcca_cor</code> in Python only keeps solutions that satisfy the constraints. This and all smaller differences are in the <a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/docs/porting-notes.md">porting notes</a>.</p>
+      <p>Do you work in R? The <a href="https://yiming-s.github.io/tensorMCCA/">R version</a> has the same introduction and guide.</p>
     </div>
   </section>
 
@@ -103,7 +104,7 @@
   </section>
 </main>
 
-<footer class="wrap"><div><span>David Degras, Yiming Shen</span><span>GPL-3</span><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
+<footer class="wrap"><div><span>David Degras-Valabregue and Yiming Shen, UMass Boston</span><span>GPL-3</span><a href="https://yiming-s.github.io/tensorMCCA/">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
 <script src="field.js"></script>
 </body>
 </html>

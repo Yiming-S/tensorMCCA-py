@@ -2,12 +2,14 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below, together with the original R package listed under references."
 type: software
 title: "tensorMCCA-py"
-abstract: "Tensor-based multiple canonical correlation analysis in Python: a port of the R package tensorMCCA by David Degras."
+abstract: "Tensor-based multiple canonical correlation analysis in Python: a port of the R package tensorMCCA by David Degras-Valabregue."
 authors:
-  - family-names: "Degras"
+  - family-names: "Degras-Valabregue"
     given-names: "David"
+    affiliation: "UMass Boston"
   - family-names: "Shen"
     given-names: "Yiming"
+    affiliation: "UMass Boston"
     orcid: "https://orcid.org/0009-0004-6282-3755"
 version: "1.0.0"
 repository-code: "https://github.com/Yiming-S/tensorMCCA-py"

@@ -2,7 +2,7 @@
 
 `tensormcca` is a translation of the R package
 [tensorMCCA](https://github.com/Yiming-S/tensorMCCA) (author of the R
-package: David Degras). It follows the R code function by function: same
+package: David Degras-Valabregue). It follows the R code function by function: same
 algorithms, same defaults, same tolerances. This page lists the conventions
 of the port, the places where the Python code differs from the R code on
 purpose, and how the two are compared.

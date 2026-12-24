@@ -33,6 +33,7 @@ import tensormcca as tm
 OUT = ROOT / "docs"
 INK, GROUND, GRAY, RULE = "#141414", "#F2C230", "#A9A9A2", "#D5D5CF"
 REPO = "https://github.com/Yiming-S/tensorMCCA-py"
+R_SITE = "https://yiming-s.github.io/tensorMCCA/"
 plt.rcParams.update({
     "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"], "font.size": 10,
     "axes.edgecolor": INK, "axes.linewidth": 0.7, "axes.spines.top": False, "axes.spines.right": False,
@@ -148,7 +149,8 @@ def nav(current):
     def item(page, label, name):
         return f'<a href="{page}"{" aria-current=page" if name == current else ""}>{label}</a>'
     return ('<nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a>' + item("./", "Introduction", "introduction")
-            + item("guide.html", "Guide", "guide") + f'<a href="{REPO}">GitHub</a></nav>')
+            + item("guide.html", "Guide", "guide")
+            + f'<a href="{R_SITE}{"guide.html" if current == "guide" else ""}">R version</a><a href="{REPO}">GitHub</a></nav>')
 
 
 def expand(text):
@@ -165,13 +167,13 @@ def page(title, description, body, script):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<meta name="author" content="David Degras, Yiming Shen">
+<meta name="author" content="David Degras-Valabregue, Yiming Shen">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 {body}
-<footer class="wrap"><div><span>David Degras, Yiming Shen</span><span>GPL-3</span><a href="{REPO}">Source code</a><a href="{REPO}/blob/main/CITATION.cff">Cite</a></div></footer>
+<footer class="wrap"><div><span>David Degras-Valabregue and Yiming Shen, UMass Boston</span><span>GPL-3</span><a href="{R_SITE}">R version</a><a href="{REPO}">Source code</a><a href="{REPO}/blob/main/CITATION.cff">Cite</a></div></footer>
 <script src="{script}"></script>
 </body>
 </html>

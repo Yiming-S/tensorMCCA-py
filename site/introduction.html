@@ -4,7 +4,7 @@
     <div class="grid">
       <div class="left">
         <p class="lead">Finds what several datasets have in common when they are measured on the same individuals and some of them are tensors.</p>
-        <div><p class="by">David Degras<br>Yiming Shen</p>
+        <div><p class="by"><span>David Degras-Valabregue</span><span>UMass Boston</span><span>Yiming Shen</span><span>UMass Boston</span></p>
         <h1>tensorMCCA-py</h1></div>
       </div>
       <div>
@@ -76,8 +76,9 @@
   <section class="row">
     <h2>Where it comes from</h2>
     <div>
-      <p>This is the Python port of the R package <a href="https://github.com/ddegras/tensorMCCA">tensorMCCA</a> by David Degras. All 28 functions are there, with the same algorithms and defaults, and the results are checked against those of the R package.</p>
+      <p>This is the Python port of the R package <a href="https://github.com/ddegras/tensorMCCA">tensorMCCA</a> by David Degras-Valabregue. All 28 functions are there, with the same algorithms and defaults, and the results are checked against those of the R package.</p>
       <p><strong>One result differs on purpose.</strong> With constraints on the scores, <code>mcca.cor</code> in R can return a component that violates them. <code>mcca_cor</code> in Python only keeps solutions that satisfy the constraints. This and all smaller differences are in the <a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/docs/porting-notes.md">porting notes</a>.</p>
+      <p>Do you work in R? The <a href="https://yiming-s.github.io/tensorMCCA/">R version</a> has the same introduction and guide.</p>
     </div>
   </section>
 
