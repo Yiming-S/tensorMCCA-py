@@ -9,6 +9,7 @@ pygments and pandoc (formulas).
 """
 
 import contextlib
+import hashlib
 import html
 import io
 import json
@@ -34,6 +35,7 @@ OUT = ROOT / "docs"
 INK, GROUND, GRAY, RULE = "#141414", "#E44A2F", "#A9A9A2", "#D5D5CF"
 REPO = "https://github.com/Yiming-S/tensorMCCA-py"
 R_SITE = "https://yiming-s.github.io/tensorMCCA/"
+SITE = "https://yiming-s.github.io/tensorMCCA-py/"
 plt.rcParams.update({
     "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"], "font.size": 10,
     "axes.edgecolor": INK, "axes.linewidth": 0.7, "axes.spines.top": False, "axes.spines.right": False,
@@ -245,7 +247,7 @@ def expand(text):
     return re.sub(r"\{\{M:(.*?)\}\}(?!\})", lambda m: tex(m[1], True), text)
 
 
-def page(title, description, body, script):
+def page(file, title, description, body, scripts):
     # the cover of the introduction already names the authors
     authors = "" if "class=\"by\"" in body else "<span>David Degras-Valabregue and Yiming Shen, UMass Boston</span>"
     return f"""<!DOCTYPE html>
@@ -256,16 +258,35 @@ def page(title, description, body, script):
 <title>{title}</title>
 <meta name="description" content="{description}">
 <meta name="author" content="David Degras-Valabregue, Yiming Shen">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{SITE}{file}">
+<meta property="og:image" content="{SITE}share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="tensorMCCA-py, by David Degras-Valabregue and Yiming Shen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/heros-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{versioned("style.css")}">
 </head>
 <body>
 {body}
 <footer class="wrap"><div>{authors}<span>GPL-3</span><a href="{R_SITE}">R version</a><a href="{REPO}">Source code</a><a href="{REPO}/blob/main/CITATION.cff">Cite</a></div></footer>
-<script src="{script}"></script>
+{scripts}
 </body>
 </html>
 """
+
+
+def versioned(file):
+    """Address of a file with a mark of its content, so that browsers do not show an old copy."""
+    return f"{file}?v={hashlib.md5((OUT / file).read_bytes()).hexdigest()[:8]}"
+
+
+def tags(*files):
+    return "\n".join(f'<script src="{versioned(f)}"></script>' for f in files)
 
 
 def cover_data():
@@ -284,8 +305,14 @@ def cover_data():
         x.append(np.multiply.outer(a, 5 * (s + 0.25 * rng.standard_normal(80))) + 0.45 * rng.standard_normal(a.shape + (80,)))
     fit = tm.mcca_cov(x, r=1)
     score = fit.block_score[:, :, 0]
+    s = score / np.abs(score).max(axis=0)
+    # the individual shown first, its data in the second dataset, and its score
+    k = int(np.argmax(s.min(axis=1)))
+    xk = x[1][..., k] - x[1].mean(axis=-1)
+    assert np.isclose(np.sum(xk * tm.outer_prod(fit.v[1, 0])), score[k, 1])
     return json.dumps({"v": [[(vec / np.abs(vec).max()).round(3).tolist() for vec in fit.v[i, 0]] for i in range(3)],
-                       "s": (score / np.abs(score).max(axis=0)).round(3).tolist()}, separators=(",", ":"))
+                       "s": s.round(3).tolist(), "k": k, "x": (xk / np.abs(xk).max()).round(2).tolist(),
+                       "z": round(float(score[k, 1]), 2)}, separators=(",", ":"))
 
 
 def build_guide(text):
@@ -318,8 +345,8 @@ def main():
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     intro = expand((ROOT / "site/introduction.html").read_text()).replace("{{field}}", cover_data())
     guide = build_guide(expand((ROOT / "site/guide.html").read_text()))
-    (OUT / "index.html").write_text(page("tensorMCCA-py", "Multiple canonical correlation analysis for tensor data, in Python.", intro, "field.js"))
-    (OUT / "guide.html").write_text(page("Guide | tensorMCCA-py", "How to use tensormcca: arrange the data, fit, choose the number of components, read the weights, get confidence intervals.", guide, "guide.js"))
+    (OUT / "index.html").write_text(page("", "tensorMCCA-py", "Multiple canonical correlation analysis for tensor data, in Python.", intro, tags("field.js", "works.js")))
+    (OUT / "guide.html").write_text(page("guide.html", "Guide | tensorMCCA-py", "How to use tensormcca: arrange the data, fit, choose the number of components, read the weights, get confidence intervals.", guide, tags("guide.js")))
     print("built", ", ".join(sorted(p.name for p in OUT.glob("*.html"))), "and", len(FIGURES), "figures")
 
 

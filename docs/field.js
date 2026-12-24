@@ -32,7 +32,7 @@
     }
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = '500 13px "Helvetica Neue", Helvetica, Arial, sans-serif'; ctx.textBaseline = "alphabetic";
+    ctx.font = '700 13px Heros, "Helvetica Neue", Helvetica, Arial, sans-serif'; ctx.textBaseline = "alphabetic";
     const dot = (x, y, r, z) => { ctx.fillStyle = z >= 0 ? INK : WHITE; ctx.beginPath(); ctx.arc(x, y, r * (0.05 + 0.44 * Math.sqrt(Math.abs(z))), 0, 7); ctx.fill(); };
     const name = (s, x, y) => { ctx.fillStyle = INK; ctx.fillText(s, x, y); };
 
@@ -82,6 +82,7 @@
   });
   canvas.setAttribute("aria-valuemax", n);
   addEventListener("resize", draw);
+  if (document.fonts) document.fonts.load("700 13px Heros").then(draw, draw);
   show(person); draw();
   // a short demonstration, unless the visitor is already moving or prefers no motion
   if (!still) [opposite[0], rank[2], opposite[2], rank[0]].forEach((k, i) => setTimeout(() => { if (!touched) show(k); }, 900 + 1100 * i));

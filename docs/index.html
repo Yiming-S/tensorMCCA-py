@@ -6,8 +6,18 @@
 <title>tensorMCCA-py</title>
 <meta name="description" content="Multiple canonical correlation analysis for tensor data, in Python.">
 <meta name="author" content="David Degras-Valabregue, Yiming Shen">
+<meta property="og:type" content="website">
+<meta property="og:title" content="tensorMCCA-py">
+<meta property="og:description" content="Multiple canonical correlation analysis for tensor data, in Python.">
+<meta property="og:url" content="https://yiming-s.github.io/tensorMCCA-py/">
+<meta property="og:image" content="https://yiming-s.github.io/tensorMCCA-py/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="tensorMCCA-py, by David Degras-Valabregue and Yiming Shen">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/heros-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=43d66e21">
 </head>
 <body>
 <header class="hero">
@@ -27,7 +37,7 @@
     </div>
   </div>
 </header>
-<script type="application/json" id="field-data">{"v":[[[-0.623,-0.867,-0.971,-0.955,-0.675,-0.403,-0.005,0.437,0.771,0.956,1.0,0.92,0.619,0.26,-0.096,-0.51,-0.812,-0.975]],[[0.251,-0.084,-0.405,-0.695,-0.904,-0.889,-0.687,-0.339,0.122,0.584,0.836,1.0,0.863,0.534,0.199,-0.223,-0.435,-0.573],[0.397,0.567,0.659,0.708,0.721,0.691,0.641,0.557,0.4,0.178,-0.032,-0.301,-0.469,-0.652,-0.814,-0.892,-0.941,-0.899,-0.803,-0.693,-0.567,-0.249,-0.016,0.277,0.474,0.683,0.919,1.0]],[[-0.957,-0.447,0.34,0.927,0.957,0.481,-0.241,-0.873,-0.971,-0.572,0.231,0.854,0.99,0.564,-0.262,-0.86,-1.0,-0.551],[-0.479,-0.78,-0.971,-0.989,-0.919,-0.669,-0.328,0.072,0.421,0.799,0.945,1.0,0.886],[1.0,0.636,-0.506]]],"s":[[0.789,0.471,0.708],[-0.683,-0.694,-0.732],[0.242,0.24,0.133],[-0.023,-0.003,-0.112],[-0.038,-0.332,-0.015],[-0.085,-0.082,0.127],[-0.652,-0.614,-0.694],[-0.138,-0.135,-0.12],[-0.144,-0.229,-0.315],[0.902,1.0,1.0],[0.024,0.078,0.095],[-0.114,-0.11,0.009],[-0.09,-0.137,-0.149],[-0.161,-0.279,-0.168],[-0.406,-0.376,-0.261],[-0.254,-0.066,-0.192],[0.174,0.076,0.106],[0.095,-0.084,0.019],[0.361,0.339,0.351],[0.016,-0.042,-0.007],[-0.01,0.091,0.165],[0.496,0.456,0.529],[0.176,0.219,0.218],[-0.04,-0.112,-0.047],[-0.062,0.155,0.01],[0.174,0.248,0.152],[0.603,0.713,0.651],[-0.064,-0.068,-0.034],[-0.044,-0.047,-0.247],[0.479,0.455,0.47],[-0.143,-0.218,-0.353],[0.042,0.031,-0.214],[0.132,0.347,0.34],[0.149,0.322,0.244],[0.027,0.222,0.038],[0.31,0.183,0.218],[-1.0,-0.68,-0.751],[0.37,0.344,0.333],[-0.167,-0.225,-0.192],[-0.619,-0.502,-0.392],[0.037,0.148,0.162],[0.155,0.193,0.212],[-0.067,-0.14,-0.114],[-0.281,-0.376,-0.385],[0.197,0.079,0.216],[0.022,0.082,0.043],[0.519,0.452,0.487],[0.281,0.28,0.283],[0.212,0.04,-0.034],[0.406,0.252,0.478],[0.05,-0.0,-0.126],[-0.366,-0.249,-0.233],[0.212,0.234,0.17],[0.139,0.269,0.121],[0.064,-0.099,0.026],[-0.137,-0.244,-0.352],[0.058,-0.098,0.063],[-0.813,-0.701,-0.702],[0.292,0.187,0.249],[0.111,0.057,0.284],[-0.512,-0.422,-0.487],[0.094,-0.032,0.077],[-0.046,-0.304,-0.333],[0.225,0.39,0.309],[-0.622,-0.543,-0.755],[-0.322,-0.207,-0.268],[0.115,0.319,0.265],[0.397,0.411,0.452],[-0.561,-0.614,-0.642],[-0.119,0.073,-0.182],[0.134,0.115,0.138],[-0.123,-0.129,-0.124],[0.505,0.523,0.454],[-0.398,-0.381,-0.414],[0.091,-0.085,0.176],[-0.299,-0.457,-0.321],[0.388,0.556,0.564],[-0.054,0.083,-0.009],[-0.111,-0.132,-0.05],[-0.502,-0.483,-0.618]]}</script>
+<script type="application/json" id="field-data">{"v":[[[-0.623,-0.867,-0.971,-0.955,-0.675,-0.403,-0.005,0.437,0.771,0.956,1.0,0.92,0.619,0.26,-0.096,-0.51,-0.812,-0.975]],[[0.251,-0.084,-0.405,-0.695,-0.904,-0.889,-0.687,-0.339,0.122,0.584,0.836,1.0,0.863,0.534,0.199,-0.223,-0.435,-0.573],[0.397,0.567,0.659,0.708,0.721,0.691,0.641,0.557,0.4,0.178,-0.032,-0.301,-0.469,-0.652,-0.814,-0.892,-0.941,-0.899,-0.803,-0.693,-0.567,-0.249,-0.016,0.277,0.474,0.683,0.919,1.0]],[[-0.957,-0.447,0.34,0.927,0.957,0.481,-0.241,-0.873,-0.971,-0.572,0.231,0.854,0.99,0.564,-0.262,-0.86,-1.0,-0.551],[-0.479,-0.78,-0.971,-0.989,-0.919,-0.669,-0.328,0.072,0.421,0.799,0.945,1.0,0.886],[1.0,0.636,-0.506]]],"s":[[0.789,0.471,0.708],[-0.683,-0.694,-0.732],[0.242,0.24,0.133],[-0.023,-0.003,-0.112],[-0.038,-0.332,-0.015],[-0.085,-0.082,0.127],[-0.652,-0.614,-0.694],[-0.138,-0.135,-0.12],[-0.144,-0.229,-0.315],[0.902,1.0,1.0],[0.024,0.078,0.095],[-0.114,-0.11,0.009],[-0.09,-0.137,-0.149],[-0.161,-0.279,-0.168],[-0.406,-0.376,-0.261],[-0.254,-0.066,-0.192],[0.174,0.076,0.106],[0.095,-0.084,0.019],[0.361,0.339,0.351],[0.016,-0.042,-0.007],[-0.01,0.091,0.165],[0.496,0.456,0.529],[0.176,0.219,0.218],[-0.04,-0.112,-0.047],[-0.062,0.155,0.01],[0.174,0.248,0.152],[0.603,0.713,0.651],[-0.064,-0.068,-0.034],[-0.044,-0.047,-0.247],[0.479,0.455,0.47],[-0.143,-0.218,-0.353],[0.042,0.031,-0.214],[0.132,0.347,0.34],[0.149,0.322,0.244],[0.027,0.222,0.038],[0.31,0.183,0.218],[-1.0,-0.68,-0.751],[0.37,0.344,0.333],[-0.167,-0.225,-0.192],[-0.619,-0.502,-0.392],[0.037,0.148,0.162],[0.155,0.193,0.212],[-0.067,-0.14,-0.114],[-0.281,-0.376,-0.385],[0.197,0.079,0.216],[0.022,0.082,0.043],[0.519,0.452,0.487],[0.281,0.28,0.283],[0.212,0.04,-0.034],[0.406,0.252,0.478],[0.05,-0.0,-0.126],[-0.366,-0.249,-0.233],[0.212,0.234,0.17],[0.139,0.269,0.121],[0.064,-0.099,0.026],[-0.137,-0.244,-0.352],[0.058,-0.098,0.063],[-0.813,-0.701,-0.702],[0.292,0.187,0.249],[0.111,0.057,0.284],[-0.512,-0.422,-0.487],[0.094,-0.032,0.077],[-0.046,-0.304,-0.333],[0.225,0.39,0.309],[-0.622,-0.543,-0.755],[-0.322,-0.207,-0.268],[0.115,0.319,0.265],[0.397,0.411,0.452],[-0.561,-0.614,-0.642],[-0.119,0.073,-0.182],[0.134,0.115,0.138],[-0.123,-0.129,-0.124],[0.505,0.523,0.454],[-0.398,-0.381,-0.414],[0.091,-0.085,0.176],[-0.299,-0.457,-0.321],[0.388,0.556,0.564],[-0.054,0.083,-0.009],[-0.111,-0.132,-0.05],[-0.502,-0.483,-0.618]],"k":9,"x":[[-0.11,0.5,0.01,-0.3,0.21,0.39,-0.01,0.25,0.05,-0.07,-0.05,-0.15,-0.19,-0.21,-0.39,-0.22,0.02,-0.29,-0.3,-0.32,-0.03,0.04,-0.06,0.04,-0.02,0.2,0.28,0.18],[-0.52,-0.2,0.17,-0.05,-0.4,-0.11,-0.35,-0.04,-0.16,-0.15,0.14,-0.21,-0.06,-0.03,0.28,0.17,0.12,-0.06,0.2,-0.17,0.0,-0.07,-0.12,-0.12,0.1,0.12,-0.15,-0.22],[-0.34,-0.37,-0.33,-0.25,-0.43,0.02,-0.36,-0.23,-0.37,-0.41,-0.05,0.46,0.41,0.03,0.02,0.16,0.01,0.27,0.29,0.39,-0.08,0.26,0.05,0.18,-0.31,-0.27,-0.37,-0.35],[-0.06,-0.37,-0.44,-0.34,-0.4,-0.71,-0.45,-0.43,-0.24,-0.2,0.11,0.13,0.46,0.26,0.79,0.64,0.66,0.42,0.39,0.82,0.22,-0.18,0.08,0.03,-0.04,-0.69,-0.42,-0.74],[-0.32,-0.39,-0.82,-0.48,-0.48,-0.21,-0.74,-0.36,-0.37,-0.19,-0.14,0.31,0.08,0.47,0.64,0.8,0.4,1.0,0.45,0.58,0.59,0.38,0.33,-0.18,-0.34,-0.58,-0.6,-0.47],[0.03,-0.92,-0.45,-0.51,-0.48,-0.38,-0.39,-0.6,-0.36,0.05,0.23,0.35,0.39,0.43,0.59,0.51,0.91,0.73,0.82,0.42,0.55,0.45,0.1,-0.26,-0.43,-0.78,-0.87,-0.65],[-0.53,-0.58,-0.38,-0.54,-0.42,-0.2,-0.27,-0.37,-0.29,-0.12,0.17,0.07,0.09,0.24,0.34,0.55,0.21,0.56,0.53,0.64,0.42,0.03,-0.02,0.33,-0.19,-0.26,-0.7,-0.58],[0.36,-0.24,-0.34,-0.41,-0.06,-0.43,-0.22,0.16,0.19,0.15,0.07,0.14,0.18,0.28,0.17,-0.28,0.09,0.27,0.21,0.28,0.18,0.0,-0.03,-0.22,-0.2,-0.24,-0.56,-0.3],[-0.19,0.33,0.13,-0.14,-0.04,-0.01,-0.46,-0.01,-0.06,0.06,-0.01,-0.0,-0.12,0.17,-0.0,-0.2,0.02,-0.39,-0.21,-0.23,-0.08,-0.02,-0.09,-0.01,0.21,0.15,0.19,-0.2],[0.27,0.18,0.41,0.21,0.31,0.43,0.3,0.13,0.11,-0.01,0.02,-0.14,-0.15,-0.43,-0.07,-0.71,-0.38,-0.43,-0.54,-0.23,-0.86,0.02,-0.04,0.29,0.19,0.27,0.09,0.62],[0.22,0.51,0.74,0.54,0.35,0.47,0.47,0.25,0.46,0.37,0.31,-0.24,-0.52,-0.46,-0.74,-0.79,-0.68,-0.91,-0.78,-0.66,-0.1,0.24,0.11,0.1,0.53,0.35,0.73,0.6],[0.5,0.47,0.64,0.92,0.55,0.45,0.25,0.09,0.15,0.22,0.07,-0.17,-0.4,-0.6,-0.53,-0.62,-0.64,-0.9,-0.66,-0.45,-0.36,-0.51,-0.16,0.33,0.38,0.8,0.67,0.9],[0.26,0.14,0.93,0.31,0.51,0.76,-0.03,0.81,0.4,0.53,-0.03,-0.07,-0.46,-0.42,-0.66,-0.73,-0.42,-0.93,-0.09,-0.33,-0.39,-0.2,-0.02,0.18,0.41,0.51,0.83,0.97],[0.11,0.48,0.49,0.11,0.35,0.1,0.41,0.4,0.06,0.16,-0.16,-0.22,-0.17,-0.02,-0.87,-0.34,-0.16,-0.55,-0.32,-0.08,-0.27,-0.31,0.08,0.26,-0.01,0.39,0.73,0.48],[-0.07,-0.05,0.23,0.1,-0.1,0.4,-0.08,-0.09,0.02,0.31,-0.0,0.18,-0.21,0.08,-0.3,-0.16,-0.19,0.08,-0.05,-0.02,0.24,0.05,-0.14,-0.09,0.05,-0.19,0.33,0.19],[-0.26,-0.03,-0.06,0.0,-0.18,-0.23,-0.32,-0.21,0.07,-0.2,0.18,0.23,0.06,0.17,0.13,-0.17,0.27,0.15,-0.02,0.14,0.4,-0.12,-0.32,-0.04,0.07,-0.3,-0.15,-0.19],[0.01,-0.41,-0.34,-0.21,-0.02,-0.17,-0.23,-0.22,-0.17,-0.07,0.05,-0.0,0.17,0.02,0.07,0.07,0.16,0.48,0.32,-0.06,0.28,0.01,0.05,-0.34,-0.34,-0.01,-0.08,-0.36],[-0.07,-0.55,-0.49,-0.36,-0.24,-0.23,-0.48,-0.62,-0.26,-0.31,-0.02,0.07,0.5,0.21,0.54,0.48,0.35,0.11,0.23,0.58,0.34,0.27,-0.37,-0.38,-0.01,-0.48,-0.41,-0.7]],"z":16.99}</script>
 
 <main class="wrap">
   <section class="row">
@@ -39,31 +49,50 @@
     </div>
   </section>
 
-  <section class="row">
+  <section class="row wide">
     <h2>Why keep the shape</h2>
     <div>
-      <p>For a recording with 64 channels, 500 time points and 30 frequencies, the number of weights to estimate is</p>
-      <div class="count">
-        <b>960,000</b><span>if the array is flattened: 64 × 500 × 30</span>
-        <b>594</b><span>with one vector per mode: 64 + 500 + 30</span>
+      <p>For a recording with 64 channels, 500 time points and 30 frequencies, this is the number of weights to estimate, drawn to scale.</p>
+      <div class="scale">
+        <div class="all"><b>960,000</b><span>if the array is flattened: 64 × 500 × 30</span></div>
+        <div class="few"><i></i><div><b>594</b><span>with one vector per mode: 64 + 500 + 30</span></div></div>
       </div>
       <p>Far fewer weights are fitted to the noise, and each vector has a meaning of its own.</p>
     </div>
   </section>
 
-  <section class="row">
+  <section class="how">
     <h2>How it works</h2>
-    <div>
-      <dl>
-        <dt>1. Weights</dt>
-        <dd>The weights of dataset <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> are the outer product of one vector per mode. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo>∘</mo><mi>⋯</mi><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><msub><mi>d</mi><mi>i</mi></msub></mrow></msub></mrow></semantics></math></dd>
-        <dt>2. Scores</dt>
-        <dd>The score of individual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi></semantics></math> is the inner product of its (centered) data with the weights. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">⟩</mo></mrow></semantics></math></dd>
-        <dt>3. Agreement</dt>
-        <dd>The vectors maximize the sum of the covariances, or of the correlations, between the scores of all pairs of datasets. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>m</mi></msub></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mrow><mi>j</mi><mi>t</mi></mrow></msub></mrow></semantics></math></dd>
-        <dt>4. Further components</dt>
-        <dd>The next components are found one at a time, with scores uncorrelated with the earlier ones or with weights orthogonal to the earlier ones.</dd>
-      </dl>
+    <div class="step">
+      <div><h3>1. Weights</h3>
+        <p>The weights of dataset <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi></semantics></math> are the outer product of one vector per mode. Here, 18 rows and 28 columns.</p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo>∘</mo><mi>⋯</mi><mo>∘</mo><msub><mi>v</mi><mrow><mi>i</mi><msub><mi>d</mi><mi>i</mi></msub></mrow></msub></mrow></semantics></math></div>
+      <div class="profile" id="fig-weights" role="img" aria-label="A bar profile for 18 rows, a bar profile for 28 columns, and the 18 by 28 dot pattern given by their product."></div>
+    </div>
+    <div class="step">
+      <div><h3>2. Scores</h3>
+        <p>The score of individual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi></semantics></math> is the inner product of its (centered) data with the weights. It tells how strongly the pattern is present.</p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>,</mo><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">⟩</mo></mrow></semantics></math></div>
+      <div class="sum">
+        <div><div id="fig-data" role="img" aria-label="Dot pattern of the noisy data of one individual."></div><span class="under">data of <span data-individual></span></span></div>
+        <b>×</b>
+        <div><div id="fig-same" role="img" aria-label="Dot pattern of the weights."></div><span class="under">weights</span></div>
+        <div class="result"><b>=</b><b class="value" id="fig-score"></b><span class="under">score</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div><h3>3. Agreement</h3>
+        <p>The vectors maximize the sum of the covariances, or of the correlations, between the scores of all pairs of datasets.</p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>max</mo><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>m</mi></msub></mrow></munder><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>s</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>s</mi><mrow><mi>j</mi><mi>t</mi></mrow></msub></mrow></semantics></math></div>
+      <div>
+        <div class="pairs">
+          <div><div id="fig-pair-0" role="img" aria-label="Scatter plot of the scores of the first two datasets."></div><span class="under"><b id="cor-0"></b><br>18 and 18 × 28</span></div>
+          <div><div id="fig-pair-1" role="img" aria-label="Scatter plot of the scores of the first and third datasets."></div><span class="under"><b id="cor-1"></b><br>18 and 18 × 13 × 3</span></div>
+          <div><div id="fig-pair-2" role="img" aria-label="Scatter plot of the scores of the last two datasets."></div><span class="under"><b id="cor-2"></b><br>18 × 28 and 18 × 13 × 3</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div><h3>4. Further components</h3>
+        <p>The next components are found one at a time, with scores uncorrelated with the earlier ones or with weights orthogonal to the earlier ones.</p></div>
+      <p class="under">Pictures 1 to 3 use the three simulated datasets of the cover. Each point of picture 3 is one of the 80 individuals. Red: <span data-individual></span>.</p>
     </div>
   </section>
 
@@ -105,6 +134,7 @@
 </main>
 
 <footer class="wrap"><div><span>GPL-3</span><a href="https://yiming-s.github.io/tensorMCCA/">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">Source code</a><a href="https://github.com/Yiming-S/tensorMCCA-py/blob/main/CITATION.cff">Cite</a></div></footer>
-<script src="field.js"></script>
+<script src="field.js?v=72ea46cc"></script>
+<script src="works.js?v=5807c5c9"></script>
 </body>
 </html>

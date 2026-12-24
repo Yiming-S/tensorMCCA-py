@@ -27,31 +27,50 @@
     </div>
   </section>
 
-  <section class="row">
+  <section class="row wide">
     <h2>Why keep the shape</h2>
     <div>
-      <p>For a recording with 64 channels, 500 time points and 30 frequencies, the number of weights to estimate is</p>
-      <div class="count">
-        <b>960,000</b><span>if the array is flattened: 64 × 500 × 30</span>
-        <b>594</b><span>with one vector per mode: 64 + 500 + 30</span>
+      <p>For a recording with 64 channels, 500 time points and 30 frequencies, this is the number of weights to estimate, drawn to scale.</p>
+      <div class="scale">
+        <div class="all"><b>960,000</b><span>if the array is flattened: 64 × 500 × 30</span></div>
+        <div class="few"><i></i><div><b>594</b><span>with one vector per mode: 64 + 500 + 30</span></div></div>
       </div>
       <p>Far fewer weights are fitted to the noise, and each vector has a meaning of its own.</p>
     </div>
   </section>
 
-  <section class="row">
+  <section class="how">
     <h2>How it works</h2>
-    <div>
-      <dl>
-        <dt>1. Weights</dt>
-        <dd>The weights of dataset {{m:i}} are the outer product of one vector per mode. {{M:v_i = v_{i1} \circ v_{i2} \circ \cdots \circ v_{i d_i}}}</dd>
-        <dt>2. Scores</dt>
-        <dd>The score of individual {{m:t}} is the inner product of its (centered) data with the weights. {{M:s_{it} = \langle X_{it}, v_i \rangle}}</dd>
-        <dt>3. Agreement</dt>
-        <dd>The vectors maximize the sum of the covariances, or of the correlations, between the scores of all pairs of datasets. {{M:\max_{v_1, \dots, v_m} \; \sum_{i,j} w_{ij} \, \frac{1}{n} \sum_{t=1}^{n} s_{it} \, s_{jt}}}</dd>
-        <dt>4. Further components</dt>
-        <dd>The next components are found one at a time, with scores uncorrelated with the earlier ones or with weights orthogonal to the earlier ones.</dd>
-      </dl>
+    <div class="step">
+      <div><h3>1. Weights</h3>
+        <p>The weights of dataset {{m:i}} are the outer product of one vector per mode. Here, 18 rows and 28 columns.</p>{{M:v_i = v_{i1} \circ v_{i2} \circ \cdots \circ v_{i d_i}}}</div>
+      <div class="profile" id="fig-weights" role="img" aria-label="A bar profile for 18 rows, a bar profile for 28 columns, and the 18 by 28 dot pattern given by their product."></div>
+    </div>
+    <div class="step">
+      <div><h3>2. Scores</h3>
+        <p>The score of individual {{m:t}} is the inner product of its (centered) data with the weights. It tells how strongly the pattern is present.</p>{{M:s_{it} = \langle X_{it}, v_i \rangle}}</div>
+      <div class="sum">
+        <div><div id="fig-data" role="img" aria-label="Dot pattern of the noisy data of one individual."></div><span class="under">data of <span data-individual></span></span></div>
+        <b>×</b>
+        <div><div id="fig-same" role="img" aria-label="Dot pattern of the weights."></div><span class="under">weights</span></div>
+        <div class="result"><b>=</b><b class="value" id="fig-score"></b><span class="under">score</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div><h3>3. Agreement</h3>
+        <p>The vectors maximize the sum of the covariances, or of the correlations, between the scores of all pairs of datasets.</p>{{M:\max_{v_1, \dots, v_m} \; \sum_{i,j} w_{ij} \, \frac{1}{n} \sum_{t=1}^{n} s_{it} \, s_{jt}}}</div>
+      <div>
+        <div class="pairs">
+          <div><div id="fig-pair-0" role="img" aria-label="Scatter plot of the scores of the first two datasets."></div><span class="under"><b id="cor-0"></b><br>18 and 18 × 28</span></div>
+          <div><div id="fig-pair-1" role="img" aria-label="Scatter plot of the scores of the first and third datasets."></div><span class="under"><b id="cor-1"></b><br>18 and 18 × 13 × 3</span></div>
+          <div><div id="fig-pair-2" role="img" aria-label="Scatter plot of the scores of the last two datasets."></div><span class="under"><b id="cor-2"></b><br>18 × 28 and 18 × 13 × 3</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div><h3>4. Further components</h3>
+        <p>The next components are found one at a time, with scores uncorrelated with the earlier ones or with weights orthogonal to the earlier ones.</p></div>
+      <p class="under">Pictures 1 to 3 use the three simulated datasets of the cover. Each point of picture 3 is one of the 80 individuals. Red: <span data-individual></span>.</p>
     </div>
   </section>
 
