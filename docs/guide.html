@@ -16,8 +16,8 @@
 <meta property="og:image:alt" content="tensorMCCA-py, by David Degras-Valabregue and Yiming Shen">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/heros-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=43d66e21">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23DCE5E9'/%3E%3Cg fill='%231A5296'%3E%3Ccircle cx='9.5' cy='9.5' r='6.5'/%3E%3Ccircle cx='22.5' cy='22.5' r='6.5'/%3E%3C/g%3E%3Cg fill='%23D64A2B'%3E%3Ccircle cx='22.5' cy='9.5' r='4.5'/%3E%3Ccircle cx='9.5' cy='22.5' r='4.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=14785d80">
 </head>
 <body>
 <header class="top"><div class="wrap"><nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./">Introduction</a><a href="guide.html" aria-current=page>Guide</a><a href="https://yiming-s.github.io/tensorMCCA/guide.html">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav><h1>Guide</h1></div></header>
@@ -49,7 +49,7 @@ print([xi.shape <span class="k">for</span> xi <span class="k">in</span> mydata])
 )
 x = sim.x
 print([xi.shape <span class="k">for</span> xi <span class="k">in</span> x])</pre><pre class="out">[(6, 100), (8, 10, 100), (4, 5, 6, 100)]</pre></div>
-<figure><div><img src="figures/layout.svg" alt="Three arrays drawn as a sheet, a box, and four stacked boxes. In all of them the horizontal axis is the 100 individuals. One individual is marked in red in all three."></div><figcaption>The data of this guide. The individuals run along the last axis of every dataset. Red: one individual, the same in all three.</figcaption></figure>
+<figure><div><img src="figures/layout.svg" alt="Three arrays drawn as a sheet, a box, and four stacked boxes. In all of them the horizontal axis is the 100 individuals. One individual is marked in blue in all three."></div><figcaption>The data of this guide. The individuals run along the last axis of every dataset. Blue: one individual, the same in all three.</figcaption></figure>
 <h3>Before you fit</h3>
 <ul>
 <li>Centering is done for you.</li>
@@ -70,7 +70,7 @@ print(fit.objective.round(2))</pre><pre class="out">[32.07 16.11  2.95  2.45]</p
 <p>Would components this strong appear if the datasets had nothing in common? The permutation test shuffles the individuals separately in each dataset, fits again, and compares.</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre>test = tm.permutation_test(x, fit, nperm=199, rng=1)
 print(test.pval_corrected)</pre><pre class="out">[0.005 0.005 0.55  0.55 ]</pre></div>
-<figure><div><img src="figures/permutation.svg" alt="Objective values of four components for 199 permuted datasets and for the data. The data are far above the permuted values for components 0 and 1 and among them for components 2 and 3."></div><figcaption>The objective value of the data (black) against 199 permuted copies (gray). Components 0 and 1 are far outside what chance gives. Components 2 and 3 are not.</figcaption></figure>
+<figure><div><img src="figures/permutation.svg" alt="Objective values of four components for 199 permuted datasets and for the data. The data are far above the permuted values for components 0 and 1 and among them for components 2 and 3."></div><figcaption>The objective value of the data (blue) against 199 permuted copies (gray). Components 0 and 1 are far outside what chance gives. Components 2 and 3 are not.</figcaption></figure>
 <p>Keep the components up to the first large p-value. Here that is two, which is the truth for these data.</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre>fit = tm.mcca_cov(x, r=2)</pre></div>
 <p>With <code>nperm=199</code> the smallest possible p-value is 1/200 = 0.005. Use more permutations if you need finer ones.</p>
@@ -83,7 +83,7 @@ print(test.pval_corrected)</pre><pre class="out">[0.005 0.005 0.55  0.55 ]</pre>
 print(rows.round(2))
 print(columns.round(2))</pre><pre class="out">[ 0.4  -0.13  0.01 -0.75  0.31  0.07 -0.22  0.34]
 [ 0.2  -0.01  0.42  0.12  0.4   0.24 -0.22  0.38 -0.02 -0.59]</pre></div>
-<figure><div><img src="figures/weights.svg" alt="Weights of dataset 1 for component 0: a bar profile for the 8 rows, a bar profile for the 10 columns, and the 8 by 10 dot pattern given by their product."></div><figcaption>The two vectors at the edges, and the 8 × 10 pattern they stand for. Black is positive, white is negative, and the size of a dot is the size of the weight.</figcaption></figure>
+<figure><div><img src="figures/weights.svg" alt="Weights of dataset 1 for component 0: a bar profile for the 8 rows, a bar profile for the 10 columns, and the 8 by 10 dot pattern given by their product."></div><figcaption>The two vectors at the edges, and the 8 × 10 pattern they stand for. Blue is positive, red is negative, and the size of a dot is the size of the weight.</figcaption></figure>
 <p>Look at the largest values: they tell you which rows and which columns carry the shared signal. Changing the sign of a component in all datasets at once changes nothing, so compare signs within a component, not between fits.</p>
 
 <h3>Scores: where each individual stands</h3>

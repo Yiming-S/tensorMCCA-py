@@ -6,7 +6,7 @@
   const data = JSON.parse(document.getElementById("field-data").textContent);
   const S = data.s, n = S.length, [[a], [b1, b2], [c1, c2, c3]] = data.v;
   const R = a.length, B = b2.length, C = c2.length, K = c3.length;
-  const INK = "#141414", WHITE = "#FFFFFF", PALE = "rgba(20,20,20,.36)";
+  const INK = "#0E2238", BLUE = "#1A5296", RED = "#D64A2B", PALE = "#93A7B4";   // blue is positive, red is negative
   const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rank = [...S.keys()].sort((i, j) => Math.min(...S[j]) - Math.min(...S[i]));      // strongest first
   const opposite = [...S.keys()].sort((i, j) => Math.max(...S[i]) - Math.max(...S[j]));  // most negative first
@@ -33,7 +33,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = '700 13px Heros, "Helvetica Neue", Helvetica, Arial, sans-serif'; ctx.textBaseline = "alphabetic";
-    const dot = (x, y, r, z) => { ctx.fillStyle = z >= 0 ? INK : WHITE; ctx.beginPath(); ctx.arc(x, y, r * (0.05 + 0.44 * Math.sqrt(Math.abs(z))), 0, 7); ctx.fill(); };
+    const dot = (x, y, r, z) => { ctx.fillStyle = z >= 0 ? BLUE : RED; ctx.beginPath(); ctx.arc(x, y, r * (0.05 + 0.44 * Math.sqrt(Math.abs(z))), 0, 7); ctx.fill(); };
     const name = (s, x, y) => { ctx.fillStyle = INK; ctx.fillText(s, x, y); };
 
     // the three patterns: weight × score
@@ -50,7 +50,7 @@
     ctx.fillStyle = INK; ctx.fillRect(0, mid - 0.5, W, 1);
     for (let k = 0; k < n; k++) for (let d = 0; d < 3; d++) {
       const z = (k === person ? now : S[k])[d], h = Math.abs(z) * strip * 0.5;
-      ctx.fillStyle = k === person ? INK : PALE;
+      ctx.fillStyle = k !== person ? PALE : z >= 0 ? BLUE : RED;
       ctx.fillRect((k + 0.1 + d * 0.27) * step, z >= 0 ? mid - h : mid, Math.max(1, step * 0.24), h);
     }
     const text = `individual ${person + 1}`, w = ctx.measureText(text).width, x = Math.min(W - w, Math.max(0, (person + 0.5) * step - w / 2)), y = H - strip - 8;

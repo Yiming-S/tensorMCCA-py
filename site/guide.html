@@ -31,7 +31,7 @@ sim = tm.simulate_factor_model_cov(
 x = sim.x
 print([xi.shape for xi in x])
 </py>
-<fig name="layout" alt="Three arrays drawn as a sheet, a box, and four stacked boxes. In all of them the horizontal axis is the 100 individuals. One individual is marked in red in all three.">The data of this guide. The individuals run along the last axis of every dataset. Red: one individual, the same in all three.</fig>
+<fig name="layout" alt="Three arrays drawn as a sheet, a box, and four stacked boxes. In all of them the horizontal axis is the 100 individuals. One individual is marked in blue in all three.">The data of this guide. The individuals run along the last axis of every dataset. Blue: one individual, the same in all three.</fig>
 <h3>Before you fit</h3>
 <ul>
 <li>Centering is done for you.</li>
@@ -56,7 +56,7 @@ print(fit.objective.round(2))
 test = tm.permutation_test(x, fit, nperm=199, rng=1)
 print(test.pval_corrected)
 </py>
-<fig name="permutation" alt="Objective values of four components for 199 permuted datasets and for the data. The data are far above the permuted values for components 0 and 1 and among them for components 2 and 3.">The objective value of the data (black) against 199 permuted copies (gray). Components 0 and 1 are far outside what chance gives. Components 2 and 3 are not.</fig>
+<fig name="permutation" alt="Objective values of four components for 199 permuted datasets and for the data. The data are far above the permuted values for components 0 and 1 and among them for components 2 and 3.">The objective value of the data (blue) against 199 permuted copies (gray). Components 0 and 1 are far outside what chance gives. Components 2 and 3 are not.</fig>
 <p>Keep the components up to the first large p-value. Here that is two, which is the truth for these data.</p>
 <py>
 fit = tm.mcca_cov(x, r=2)
@@ -72,7 +72,7 @@ rows, columns = fit.v[1, 0]        # dataset 1 (8 × 10), component 0
 print(rows.round(2))
 print(columns.round(2))
 </py>
-<fig name="weights" alt="Weights of dataset 1 for component 0: a bar profile for the 8 rows, a bar profile for the 10 columns, and the 8 by 10 dot pattern given by their product.">The two vectors at the edges, and the 8 × 10 pattern they stand for. Black is positive, white is negative, and the size of a dot is the size of the weight.</fig>
+<fig name="weights" alt="Weights of dataset 1 for component 0: a bar profile for the 8 rows, a bar profile for the 10 columns, and the 8 by 10 dot pattern given by their product.">The two vectors at the edges, and the 8 × 10 pattern they stand for. Blue is positive, red is negative, and the size of a dot is the size of the weight.</fig>
 <p>Look at the largest values: they tell you which rows and which columns carry the shared signal. Changing the sign of a component in all datasets at once changes nothing, so compare signs within a component, not between fits.</p>
 
 <h3>Scores: where each individual stands</h3>

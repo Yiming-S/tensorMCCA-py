@@ -39,7 +39,7 @@ L 474.526082 15.480195
 L 474.526082 28.920147 
 L 65.789302 28.920147 
 z
-" clip-path="url(#pc83c0cdfef)" style="fill: #141414"/>
+" clip-path="url(#pc83c0cdfef)" style="fill: #1a5296"/>
    </g>
    <g id="patch_4">
     <path d="M 65.789302 47.480081 
@@ -47,7 +47,7 @@ L 271.154814 47.480081
 L 271.154814 60.920033 
 L 65.789302 60.920033 
 z
-" clip-path="url(#pc83c0cdfef)" style="fill: #141414"/>
+" clip-path="url(#pc83c0cdfef)" style="fill: #1a5296"/>
    </g>
    <g id="patch_5">
     <path d="M 65.789302 79.479967 
@@ -55,7 +55,7 @@ L 103.420713 79.479967
 L 103.420713 92.919919 
 L 65.789302 92.919919 
 z
-" clip-path="url(#pc83c0cdfef)" style="fill: #141414"/>
+" clip-path="url(#pc83c0cdfef)" style="fill: #1a5296"/>
    </g>
    <g id="patch_6">
     <path d="M 65.789302 111.479853 
@@ -63,7 +63,7 @@ L 96.976313 111.479853
 L 96.976313 124.919805 
 L 65.789302 124.919805 
 z
-" clip-path="url(#pc83c0cdfef)" style="fill: #141414"/>
+" clip-path="url(#pc83c0cdfef)" style="fill: #1a5296"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -71,7 +71,7 @@ z
      <g id="line2d_1"/>
      <g id="text_1">
       <!-- component 0 -->
-      <g style="fill: #141414" transform="translate(3.00024 25.770484) scale(0.1 -0.1)">
+      <g style="fill: #0e2238" transform="translate(3.00024 25.770484) scale(0.1 -0.1)">
        <defs>
         <path id="HelveticaNeue-63" d="M 2656 2246 
 L 3219 2246 
@@ -374,7 +374,7 @@ z
      <g id="line2d_2"/>
      <g id="text_2">
       <!-- component 1 -->
-      <g style="fill: #141414" transform="translate(3.00024 57.77037) scale(0.1 -0.1)">
+      <g style="fill: #0e2238" transform="translate(3.00024 57.77037) scale(0.1 -0.1)">
        <defs>
         <path id="HelveticaNeue-31" d="M 2278 0 
 L 2278 4538 
@@ -408,7 +408,7 @@ z
      <g id="line2d_3"/>
      <g id="text_3">
       <!-- component 2 -->
-      <g style="fill: #141414" transform="translate(3.00024 89.770255) scale(0.1 -0.1)">
+      <g style="fill: #0e2238" transform="translate(3.00024 89.770255) scale(0.1 -0.1)">
        <defs>
         <path id="HelveticaNeue-32" d="M 282 2931 
 L 826 2931 
@@ -468,7 +468,7 @@ z
      <g id="line2d_4"/>
      <g id="text_4">
       <!-- component 3 -->
-      <g style="fill: #141414" transform="translate(3.00024 121.770141) scale(0.1 -0.1)">
+      <g style="fill: #0e2238" transform="translate(3.00024 121.770141) scale(0.1 -0.1)">
        <defs>
         <path id="HelveticaNeue-33" d="M 1395 2592 
 L 1395 2131 
@@ -540,11 +540,11 @@ z
    <g id="patch_7">
     <path d="M 65.789302 137.39976 
 L 65.789302 3.00024 
-" style="fill: none; stroke: #141414; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: #0e2238; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_5">
     <!-- 32.07 -->
-    <g style="fill: #141414" transform="translate(480.526082 24.785328) scale(0.1 -0.1)">
+    <g style="fill: #0e2238" transform="translate(480.526082 24.785328) scale(0.1 -0.1)">
      <defs>
       <path id="HelveticaNeue-2e" d="M 531 710 
 L 531 0 
@@ -579,7 +579,7 @@ z
    </g>
    <g id="text_6">
     <!-- 16.11 -->
-    <g style="fill: #141414" transform="translate(277.154814 56.785213) scale(0.1 -0.1)">
+    <g style="fill: #0e2238" transform="translate(277.154814 56.785213) scale(0.1 -0.1)">
      <defs>
       <path id="HelveticaNeue-36" d="M 2650 3379 
 L 3194 3379 
@@ -640,7 +640,7 @@ z
    </g>
    <g id="text_7">
     <!-- 2.95 -->
-    <g style="fill: #141414" transform="translate(109.420713 88.785099) scale(0.1 -0.1)">
+    <g style="fill: #0e2238" transform="translate(109.420713 88.785099) scale(0.1 -0.1)">
      <defs>
       <path id="HelveticaNeue-39" d="M 858 1094 
 L 314 1094 
@@ -735,7 +735,7 @@ z
    </g>
    <g id="text_8">
     <!-- 2.45 -->
-    <g style="fill: #141414" transform="translate(102.976313 120.784985) scale(0.1 -0.1)">
+    <g style="fill: #0e2238" transform="translate(102.976313 120.784985) scale(0.1 -0.1)">
      <defs>
       <path id="HelveticaNeue-34" d="M 2170 1542 
 L 646 1542 

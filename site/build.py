@@ -32,7 +32,7 @@ from pygments.token import Comment, Keyword, Operator, String
 import tensormcca as tm
 
 OUT = ROOT / "docs"
-INK, GROUND, GRAY, RULE = "#141414", "#E44A2F", "#A9A9A2", "#D5D5CF"
+INK, GROUND, BLUE, RED, GRAY = "#0E2238", "#DCE5E9", "#1A5296", "#D64A2B", "#8296A4"  # blue is positive, red is negative
 REPO = "https://github.com/Yiming-S/tensorMCCA-py"
 R_SITE = "https://yiming-s.github.io/tensorMCCA/"
 SITE = "https://yiming-s.github.io/tensorMCCA-py/"
@@ -58,7 +58,7 @@ def fig_permutation(ns):
     jitter = np.random.default_rng(0).uniform(-0.2, 0.2, test.objective_perm.shape)
     for l in range(r):
         ax.scatter(test.objective_perm[:, l], l + jitter[:, l], s=9, color=GRAY, linewidths=0, alpha=0.75)
-        ax.scatter(test.objective[l], l, s=95, color=INK, edgecolor="white", linewidth=1.5, zorder=3)
+        ax.scatter(test.objective[l], l, s=95, color=BLUE, edgecolor="white", linewidth=1.5, zorder=3)
         ax.annotate(f"p = {test.pval_corrected[l]:.3g}", (test.objective[l], l), (10, 0),
                     textcoords="offset points", va="center", fontsize=10.5, fontweight="bold")
     ax.set(yticks=range(r), yticklabels=[f"component {l}" for l in range(r)], ylim=(r - 0.5, -0.5),
@@ -79,15 +79,15 @@ def fig_weights(ns):
     ax.add_patch(plt.Rectangle((-0.5, -0.5), cols.size, rows.size, color=GROUND, linewidth=0, zorder=0))
     size = (cell * 72 * 0.95 * (np.abs(a) / np.abs(a).max()) ** 0.5) ** 2 + 2
     j, i = np.meshgrid(range(cols.size), range(rows.size))
-    ax.scatter(j, i, s=size, c=np.where(a >= 0, INK, "white").ravel(), linewidths=0, zorder=2)
+    ax.scatter(j, i, s=size, c=np.where(a >= 0, BLUE, RED).ravel(), linewidths=0, zorder=2)
     ax.set(xlim=(-0.5, cols.size - 0.5), ylim=(rows.size - 0.5, -0.5), xticks=[], yticks=[])
     for s in ax.spines.values():
         s.set_visible(False)
     lim = max(np.abs(rows).max(), np.abs(cols).max())
     top = fig.add_axes([left / width, (bottom + cell * rows.size + 0.1) / height, cell * cols.size / width, 0.62 / height])
     side = fig.add_axes([(left - 0.1 - 0.75) / width, bottom / height, 0.75 / width, cell * rows.size / height])
-    top.bar(range(cols.size), cols, width=0.62, color=np.where(cols >= 0, INK, "white"), edgecolor=INK, linewidth=0.9)
-    side.barh(range(rows.size), rows, height=0.62, color=np.where(rows >= 0, INK, "white"), edgecolor=INK, linewidth=0.9)
+    top.bar(range(cols.size), cols, width=0.62, color=np.where(cols >= 0, BLUE, RED))
+    side.barh(range(rows.size), rows, height=0.62, color=np.where(rows >= 0, BLUE, RED))
     top.axhline(0, color=INK, lw=0.7)
     side.axvline(0, color=INK, lw=0.7)
     top.set(xlim=(-0.5, cols.size - 0.5), ylim=(-lim, lim))
@@ -104,7 +104,7 @@ def fig_scores(ns):
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.55), layout="constrained")
     lim = np.ceil(np.abs(s).max())
     for ax, (i, j) in zip(axes, [(0, 1), (0, 2), (1, 2)]):
-        ax.scatter(s[:, i], s[:, j], s=15, color=INK, edgecolor="white", linewidth=0.5)
+        ax.scatter(s[:, i], s[:, j], s=15, color=BLUE, edgecolor="white", linewidth=0.5)
         ax.set(xlabel=f"dataset {i}", ylabel=f"dataset {j}", xlim=(-lim, lim), ylim=(-lim, lim),
                xticks=[-5, 0, 5], yticks=[-5, 0, 5], aspect="equal")
         ax.set_title(f"r = {np.corrcoef(s[:, i], s[:, j])[0, 1]:.2f}", fontsize=10.5, fontweight="bold", loc="left")
@@ -118,8 +118,8 @@ def fig_intervals(ns):
     ax.axvline(0, color=INK, lw=0.7)
     assert np.all((b[:, 0] > 0) | (b[:, 1] < 0)), "the caption says that all intervals exclude zero"
     for k, (lo, hi) in enumerate(b):
-        ax.plot([lo, hi], [k, k], color=INK, lw=2.2, solid_capstyle="butt")
-        ax.scatter(v[k], k, s=62, color=INK, edgecolor="white", linewidth=1.5, zorder=3)
+        ax.plot([lo, hi], [k, k], color=BLUE, lw=2.2, solid_capstyle="butt")
+        ax.scatter(v[k], k, s=62, color=BLUE, edgecolor="white", linewidth=1.5, zorder=3)
     ax.set(yticks=range(v.size), yticklabels=[f"variable {k}" for k in range(v.size)], ylim=(v.size - 0.5, -0.5), xlabel="weight")
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
@@ -143,7 +143,7 @@ def fig_layout(ns):
             ax.add_patch(plt.Polygon(f, facecolor="white", edgecolor=INK, linewidth=0.9, joinstyle="round"))
         a, b = x + 0.62 * w, x + 0.68 * w
         for f in [[(a, y), (b, y), (b, y + h), (a, y + h)]] + ([[(a, y + h), (b, y + h), (b + o, y + h + o), (a + o, y + h + o)]] if z else []):
-            ax.add_patch(plt.Polygon(f, facecolor=GROUND, edgecolor="none"))
+            ax.add_patch(plt.Polygon(f, facecolor=BLUE, edgecolor="none"))
 
     base, w = 0.78, 1.5
     left = [0.45, 2.55, 4.85]
@@ -167,7 +167,7 @@ def fig_layout(ns):
 def fig_objective(ns):
     v = ns["fit"].objective
     fig, ax = plt.subplots(figsize=(7.2, 1.95), layout="constrained")
-    ax.barh(range(v.size), v, height=0.42, color=INK)
+    ax.barh(range(v.size), v, height=0.42, color=BLUE)
     for l, z in enumerate(v):
         ax.annotate(f"{z:.2f}", (z, l), (6, 0), textcoords="offset points", va="center")
     ax.set(yticks=range(v.size), yticklabels=[f"component {l}" for l in range(v.size)], ylim=(v.size - 0.4, -0.6),
@@ -178,7 +178,7 @@ def fig_objective(ns):
 
 
 def fig_ortho(ns):
-    fits = [('ortho="score"', ns["fit"], INK, "o", -0.13), ('ortho="weight"', ns["fit_w"], GROUND, "D", 0.13)]
+    fits = [('ortho="score"', ns["fit"], BLUE, "o", -0.13), ('ortho="weight"', ns["fit_w"], RED, "D", 0.13)]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.35), layout="constrained", sharey=True)
     top = 0
     for label, f, color, mark, shift in fits:
@@ -202,7 +202,7 @@ def fig_starts(ns):
     v, best = ns["values"], ns["values"].max()
     reach = int(np.sum(v > 0.999 * best))
     fig, ax = plt.subplots(figsize=(7.2, 1.75), layout="constrained")
-    ax.scatter(v, np.random.default_rng(1).uniform(-0.3, 0.3, v.size), s=26, color=INK, alpha=0.55, linewidths=0)
+    ax.scatter(v, np.random.default_rng(1).uniform(-0.3, 0.3, v.size), s=26, color=BLUE, alpha=0.55, linewidths=0)
     ax.annotate(f"{reach} of {v.size} starts", (best, 0.42), (0, 7), textcoords="offset points", ha="center", fontweight="bold")
     low = np.median(v[v <= 0.999 * best])
     ax.annotate(f"{v.size - reach} starts", (low, 0.42), (0, 7), textcoords="offset points", ha="center", fontweight="bold")
@@ -268,7 +268,7 @@ def page(file, title, description, body, scripts):
 <meta property="og:image:alt" content="tensorMCCA-py, by David Degras-Valabregue and Yiming Shen">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/heros-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23DCE5E9'/%3E%3Cg fill='%231A5296'%3E%3Ccircle cx='9.5' cy='9.5' r='6.5'/%3E%3Ccircle cx='22.5' cy='22.5' r='6.5'/%3E%3C/g%3E%3Cg fill='%23D64A2B'%3E%3Ccircle cx='22.5' cy='9.5' r='4.5'/%3E%3Ccircle cx='9.5' cy='22.5' r='4.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="{versioned("style.css")}">
 </head>
 <body>
