@@ -176,6 +176,50 @@ u$ortho_mode <- list(
 	cnstr = modelist(ns$set.ortho.mode(xA, 3, cnstr = c(1,2,3))))
 out$units <- u
 
+## ---------- internal functions that the package does not call ----------
+
+un <- list()
+un$cosine <- list(matrix = arr(ns$cosine.dist(v1, v2)), 
+	vector = as.numeric(ns$cosine.dist(v1[,1], v2[,1])), 
+	same = as.numeric(ns$cosine.dist(v1[,1], v1[,1])))
+un$reorient <- lapply(1:6, function(k) {
+	sc <- matrix(stats::rnorm(20 * 4), 20, 4)
+	if (k > 3) sc[,2] <- -sc[,1] + 0.1 * sc[,2]
+	ww <- if (k %% 2 == 0) 1 - diag(4) else matrix(1, 4, 4)
+	res <- ns$reorient(sc, ww)
+	list(score = arr(sc), w = arr(ww), flip = res$flip, objective = res$objective)
+})
+un$wrapper <- lapply(list(c(5,8), c(3,4,8), c(3,2,4,8), c(2,3,2,2,8)), function(dims) {
+	xx <- array(stats::rnorm(prod(dims)), dims)
+	list(x = arr(xx), v = lapply(ns$tnsr.rk1.wrapper(xx), as.numeric))
+})
+un$score <- lapply(list(4, c(3,4), c(3,3,4)), function(dims) {
+	target <- array(stats::rnorm(prod(dims)), dims)
+	cn <- array(stats::rnorm(prod(dims) * 25), c(dims, 25))
+	res <- ns$tnsr.rk1.score(if (length(dims) == 1) as.numeric(target) else target, 
+		cn, maxit = 20)
+	list(x = arr(target), cnstr = arr(cn), v = lapply(res, as.numeric))
+})
+vs <- scale.v(v1)
+sc1 <- canon.scores(xA, vs[,1])[,,1]
+un$check <- list(
+	cov_ok = as.logical(ns$check.solution(vs[,1], scope = "block", objective = "cov")), 
+	cov_bad = as.logical(ns$check.solution(v1[,1], scope = "block", objective = "cov")), 
+	weights_block = as.logical(ns$check.solution(vs[,1], ortho = vs[,2:3], 
+		scope = "block", objective = "cov")), 
+	weights_global = as.logical(ns$check.solution(vs[,1], ortho = vs[,2:3], 
+		scope = "global", objective = "cov")), 
+	cor_bad = as.logical(ns$check.solution(vs[,1], score = sc1, scope = "block", 
+		objective = "cor")), 
+	scores_block = as.logical(ns$check.solution(vs[,1], score = sc1, 
+		ortho = canon.scores(xA, vs[,2])[,,1], scope = "block", objective = "cov")), 
+	scores_global = as.logical(ns$check.solution(vs[,1], score = sc1, 
+		ortho = cbind(rowMeans(canon.scores(xA, vs[,2])[,,1])), scope = "global", 
+		objective = "cov")), 
+	scores_zero = as.logical(ns$check.solution(vs[,1], score = sc1, 
+		ortho = matrix(0, 40, 3), scope = "block", objective = "cov")))
+out$unused <- un
+
 ## ---------- initialization ----------
 
 inits <- list()
