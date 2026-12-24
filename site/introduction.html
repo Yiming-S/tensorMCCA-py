@@ -1,21 +1,21 @@
 <header class="hero">
   <div class="wrap">
     {{nav:introduction}}
-    <div class="grid">
-      <div class="left">
-        <p class="lead">Finds what several datasets have in common when they are measured on the same individuals and some of them are tensors.</p>
-        <div><p class="by"><span>David Degras-Valabregue</span><span>UMass Boston</span><span>Yiming Shen</span><span>UMass Boston</span></p>
-        <h1>tensorMCCA-py</h1></div>
-      </div>
-      <div>
-        <canvas id="field" role="img" aria-label="A pattern of 25 by 28 dots. Each dot is the product of one value of the profile on the left and one value of the profile on top."></canvas>
-        <p class="hint">Draw on the two profiles at the edges. Every dot is the product of one value from each, so 25 + 28 numbers set all 700. This is a rank-1 weight, the building block of the method. <button type="button" id="next">Show another example</button></p>
-      </div>
+    <div class="sign">
+      <h1 class="long">tensorMCCA-py</h1>
+      <p class="by">David Degras-Valabregue<br>Yiming Shen<span>UMass Boston</span></p>
+    </div>
+    <div class="say">
+      <p class="lead">Three datasets, one individual at a time. tensorMCCA finds the pattern in each that rises and falls with the others.</p>
+      <p><a class="go" href="guide.html">Read the guide</a></p>
+    </div>
+    <div class="stage">
+      <canvas id="field" tabindex="0" role="slider" aria-label="Individual" aria-valuemin="1" aria-valuemax="80" aria-valuenow="1" aria-describedby="field-text"></canvas>
+      <p class="unseen" id="field-text">Dot patterns of the weights fitted to three simulated datasets with 18, 18 by 28, and 18 by 13 by 3 variables. The score of the chosen individual makes the three patterns stronger, weaker, or reversed together.</p>
     </div>
   </div>
 </header>
 <script type="application/json" id="field-data">{{field}}</script>
-<noscript><style>.hero canvas, .hero .hint { display: none; }</style></noscript>
 
 <main class="wrap">
   <section class="row">

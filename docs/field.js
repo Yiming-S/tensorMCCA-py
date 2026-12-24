@@ -1,62 +1,88 @@
-/* The dot pattern of the introduction: the product of two profiles that can be redrawn. */
+/* The cover: the fitted weights of three datasets, multiplied by the score of one individual.
+   Moving across the picture changes the individual, and the three patterns change together. */
 (function () {
   const canvas = document.getElementById("field");
   if (!canvas) return;
-  const examples = JSON.parse(document.getElementById("field-data").textContent);
-  const INK = "#141414", WHITE = "#FFFFFF", STRIP = 3, GAP = 0.8;
-  let current = 0, u, w, cell, ctx = canvas.getContext("2d"), drag = null, last = null;
-
-  function load(k) { u = examples[k].u.slice(); w = examples[k].w.slice(); draw(); }
-
-  function layout() {
-    const width = canvas.clientWidth, dpr = window.devicePixelRatio || 1;
-    cell = width / (w.length + STRIP + GAP);
-    const height = cell * (u.length + STRIP + GAP);
-    canvas.style.height = height + "px";
-    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return [width, height];
-  }
+  const data = JSON.parse(document.getElementById("field-data").textContent);
+  const S = data.s, n = S.length, [[a], [b1, b2], [c1, c2, c3]] = data.v;
+  const R = a.length, B = b2.length, C = c2.length, K = c3.length;
+  const INK = "#141414", WHITE = "#FFFFFF", PALE = "rgba(20,20,20,.36)";
+  const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rank = [...S.keys()].sort((i, j) => Math.min(...S[j]) - Math.min(...S[i]));      // strongest first
+  const opposite = [...S.keys()].sort((i, j) => Math.max(...S[i]) - Math.max(...S[j]));  // most negative first
+  let person = rank[0], now = S[person].slice(), moving = false, touched = false;
 
   function draw() {
-    const [width, height] = layout(), o = (STRIP + GAP) * cell, half = STRIP * cell / 2, bar = cell * 0.62;
-    ctx.clearRect(0, 0, width, height);
-    // profiles on the edges: bars from a central line, ink = positive, white = negative
-    ctx.fillStyle = INK;
-    ctx.fillRect(o, half - 0.5, w.length * cell, 1);
-    ctx.fillRect(half - 0.5, o, 1, u.length * cell);
-    w.forEach((z, j) => { ctx.fillStyle = z >= 0 ? INK : WHITE; ctx.fillRect(o + (j + 0.5) * cell - bar / 2, z >= 0 ? half - z * half : half, bar, Math.abs(z) * half); });
-    u.forEach((z, i) => { ctx.fillStyle = z >= 0 ? INK : WHITE; ctx.fillRect(z >= 0 ? half : half + z * half, o + (i + 0.5) * cell - bar / 2, Math.abs(z) * half, bar); });
-    // the pattern: every dot is the product of one value of each profile
-    for (let i = 0; i < u.length; i++) for (let j = 0; j < w.length; j++) {
-      const z = u[i] * w[j];
-      ctx.fillStyle = z >= 0 ? INK : WHITE;
-      ctx.beginPath();
-      ctx.arc(o + (j + 0.5) * cell, o + (i + 0.5) * cell, cell * (0.06 + 0.42 * Math.pow(Math.abs(z), 0.75)), 0, 2 * Math.PI);
-      ctx.fill();
+    const W = canvas.parentElement.clientWidth, narrow = matchMedia("(max-width: 860px)").matches, phone = narrow && W < 700, dpr = window.devicePixelRatio || 1;
+    const label = 20, info = 24, strip = narrow ? 66 : Math.max(44, Math.min(84, canvas.parentElement.clientHeight * 0.2));
+    const wide = 1 + 2 + B, last = K * C + K - 1;
+    let p, q, p2, H;
+    if (phone) {               // datasets 1 and 2 above dataset 3
+      p = q = W / wide; p2 = W / last;
+      H = 2 * label + R * p + 12 + R * p2 + info + strip;
+      canvas.style.height = H + "px";
+    } else if (narrow) {       // tablets: side by side, as high as needed
+      p = q = p2 = W / (wide + 2 + last); H = label + R * p + info + strip;
+      canvas.style.height = H + "px";
+    } else {                   // side by side, in the height that is left
+      canvas.style.height = "";
+      H = canvas.parentElement.clientHeight;
+      p = Math.min(W / (wide + 2 + last), (H - label - info - strip) / R);
+      q = Math.min(W / (wide + 2 + last), p * 1.9); p2 = p;
+    }
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = '500 13px "Helvetica Neue", Helvetica, Arial, sans-serif'; ctx.textBaseline = "alphabetic";
+    const dot = (x, y, r, z) => { ctx.fillStyle = z >= 0 ? INK : WHITE; ctx.beginPath(); ctx.arc(x, y, r * (0.05 + 0.44 * Math.sqrt(Math.abs(z))), 0, 7); ctx.fill(); };
+    const name = (s, x, y) => { ctx.fillStyle = INK; ctx.fillText(s, x, y); };
+
+    // the three patterns: weight × score
+    const y1 = label, x3 = phone ? 0 : (wide + 2) * q, q3 = phone ? p2 : q, y3 = phone ? 2 * label + R * p + 12 : label;
+    name(String(R), 0, 12); name(`${R} × ${B}`, 3 * q, 12); name(`${R} × ${C} × ${K}`, x3, y3 - 8);
+    for (let i = 0; i < R; i++) {
+      dot(q / 2, y1 + (i + 0.5) * p, p, a[i] * now[0]);
+      for (let j = 0; j < B; j++) dot((j + 3.5) * q, y1 + (i + 0.5) * p, p, b1[i] * b2[j] * now[1]);
+      for (let k = 0; k < K; k++) for (let j = 0; j < C; j++) dot(x3 + (k * (C + 1) + j + 0.5) * q3, y3 + (i + 0.5) * p2, p2, c1[i] * c2[j] * c3[k] * now[2]);
+    }
+
+    // the scores: three bars for each individual, one for each dataset
+    const mid = H - strip / 2, step = W / n;
+    ctx.fillStyle = INK; ctx.fillRect(0, mid - 0.5, W, 1);
+    for (let k = 0; k < n; k++) for (let d = 0; d < 3; d++) {
+      const z = (k === person ? now : S[k])[d], h = Math.abs(z) * strip * 0.5;
+      ctx.fillStyle = k === person ? INK : PALE;
+      ctx.fillRect((k + 0.1 + d * 0.27) * step, z >= 0 ? mid - h : mid, Math.max(1, step * 0.24), h);
+    }
+    const text = `individual ${person + 1}`, w = ctx.measureText(text).width, x = Math.min(W - w, Math.max(0, (person + 0.5) * step - w / 2)), y = H - strip - 8;
+    name(text, x, y);
+    if (!touched) {
+      const hint = phone ? "Swipe across for another one" : `Scores of ${n} simulated individuals. Move across to see another one.`, hw = ctx.measureText(hint).width;
+      if (x > hw + 20) name(hint, 0, y); else if (x + w + 20 < W - hw) name(hint, W - hw, y);
     }
   }
 
-  const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  function strip(x, y) { const o = (STRIP + GAP / 2) * cell; return y < o && x > o ? "w" : x < o && y > o ? "u" : null; }
-  // fast movements skip pixels: fill in the points between two events
-  function push(x, y) {
-    const from = last || [x, y], steps = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (cell / 2)));
-    for (let k = 1; k <= steps; k++) set(from[0] + (x - from[0]) * k / steps, from[1] + (y - from[1]) * k / steps);
-    last = [x, y];
-    draw();
+  function step() {            // glide to the scores of the chosen individual
+    let far = 0;
+    now = now.map((z, d) => { const gap = S[person][d] - z; far = Math.max(far, Math.abs(gap)); return z + gap * 0.22; });
+    if (far < 0.004) { now = S[person].slice(); moving = false; draw(); return; }
+    draw(); requestAnimationFrame(step);
   }
-  function set(x, y) {
-    const o = (STRIP + GAP) * cell, half = STRIP * cell / 2, v = drag === "w" ? w : u;
-    const pos = ((drag === "w" ? x : y) - o) / cell - 0.5;
-    const value = Math.max(-1, Math.min(1, drag === "w" ? (half - y) / half : (x - half) / half));
-    for (let k = 0; k < v.length; k++) v[k] += Math.exp(-0.5 * Math.pow((k - pos) / 1.3, 2)) * (value - v[k]);
+  function show(k) {
+    person = Math.max(0, Math.min(n - 1, k));
+    canvas.setAttribute("aria-valuenow", person + 1);
+    canvas.setAttribute("aria-valuetext", `individual ${person + 1}, scores ${S[person].map(z => z.toFixed(1)).join(", ")}`);
+    if (still) { now = S[person].slice(); draw(); } else if (!moving) { moving = true; requestAnimationFrame(step); }
   }
-  canvas.addEventListener("pointerdown", e => { const [x, y] = at(e); drag = strip(x, y); last = null; if (drag) { canvas.setPointerCapture(e.pointerId); push(x, y); e.preventDefault(); } });
-  canvas.addEventListener("pointermove", e => { const [x, y] = at(e); if (drag) push(x, y); else canvas.style.cursor = strip(x, y) ? "crosshair" : "default"; });
-  ["pointerup", "pointercancel"].forEach(t => canvas.addEventListener(t, () => { drag = null; }));
-  canvas.addEventListener("touchstart", e => { const b = canvas.getBoundingClientRect(), t = e.touches[0]; if (strip(t.clientX - b.left, t.clientY - b.top)) e.preventDefault(); }, { passive: false });
-  document.getElementById("next").addEventListener("click", () => { current = (current + 1) % examples.length; load(current); });
-  window.addEventListener("resize", draw);
-  load(0);
+  function pick(e) { touched = true; const b = canvas.getBoundingClientRect(); const k = Math.floor((e.clientX - b.left) / b.width * n); if (k !== person) show(k); }
+  canvas.addEventListener("pointermove", pick);
+  canvas.addEventListener("pointerdown", pick);
+  canvas.addEventListener("keydown", e => {
+    const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (move) { touched = true; show(person + move); e.preventDefault(); }
+  });
+  canvas.setAttribute("aria-valuemax", n);
+  addEventListener("resize", draw);
+  show(person); draw();
+  // a short demonstration, unless the visitor is already moving or prefers no motion
+  if (!still) [opposite[0], rank[2], opposite[2], rank[0]].forEach((k, i) => setTimeout(() => { if (!touched) show(k); }, 900 + 1100 * i));
 })();

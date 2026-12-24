@@ -31,7 +31,7 @@ from pygments.token import Comment, Keyword, Operator, String
 import tensormcca as tm
 
 OUT = ROOT / "docs"
-INK, GROUND, GRAY, RULE = "#141414", "#F2C230", "#A9A9A2", "#D5D5CF"
+INK, GROUND, GRAY, RULE = "#141414", "#E44A2F", "#A9A9A2", "#D5D5CF"
 REPO = "https://github.com/Yiming-S/tensorMCCA-py"
 R_SITE = "https://yiming-s.github.io/tensorMCCA/"
 plt.rcParams.update({
@@ -124,7 +124,93 @@ def fig_intervals(ns):
     save(fig, "intervals")
 
 
-FIGURES = {"permutation": fig_permutation, "weights": fig_weights, "scores": fig_scores, "intervals": fig_intervals}
+def fig_layout(ns):
+    """Schematic: three arrays whose last axis is the individuals, with one individual marked."""
+    fig = plt.figure(figsize=(7.2, 2.75))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, 7.2), ylim=(0, 2.75))
+    ax.axis("off")
+
+    def box(x, y, w, h, z):
+        o = 0.5 * z
+        faces = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
+        if z:
+            faces += [[(x, y + h), (x + w, y + h), (x + w + o, y + h + o), (x + o, y + h + o)],
+                      [(x + w, y), (x + w + o, y + o), (x + w + o, y + h + o), (x + w, y + h)]]
+        for f in faces:
+            ax.add_patch(plt.Polygon(f, facecolor="white", edgecolor=INK, linewidth=0.9, joinstyle="round"))
+        a, b = x + 0.62 * w, x + 0.68 * w
+        for f in [[(a, y), (b, y), (b, y + h), (a, y + h)]] + ([[(a, y + h), (b, y + h), (b + o, y + h + o), (a + o, y + h + o)]] if z else []):
+            ax.add_patch(plt.Polygon(f, facecolor=GROUND, edgecolor="none"))
+
+    base, w = 0.78, 1.5
+    left = [0.45, 2.55, 4.85]
+    box(left[0], base, w, 0.72, 0)
+    box(left[1], base, w, 0.95, 0.85)
+    for k in range(3, -1, -1):
+        box(left[2] + 0.17 * k, base + 0.17 * k, w, 0.62, 0.5)
+    for i, x0 in enumerate(left):
+        ax.annotate("", (x0 + w, base - 0.16), (x0, base - 0.16), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.8, shrinkA=0, shrinkB=0))
+        ax.text(x0 + w / 2, base - 0.36, "100 individuals", ha="center", va="center", fontsize=9.5)
+        ax.text(x0, base - 0.62, f"dataset {i}", ha="left", va="center", fontsize=10.5, fontweight="bold")
+    ax.text(left[0] - 0.1, base + 0.36, "6", ha="right", va="center")
+    ax.text(left[1] - 0.1, base + 0.47, "8", ha="right", va="center")
+    ax.text(left[1] + 0.12, base + 1.24, "10", ha="right", va="center")
+    ax.text(left[2] - 0.1, base + 0.31, "5", ha="right", va="center")
+    ax.text(left[2] + 0.62, base + 1.52, "6", ha="right", va="center")
+    ax.text(left[2] + 0.2, base + 1.02, "4", ha="right", va="center")
+    save(fig, "layout")
+
+
+def fig_objective(ns):
+    v = ns["fit"].objective
+    fig, ax = plt.subplots(figsize=(7.2, 1.95), layout="constrained")
+    ax.barh(range(v.size), v, height=0.42, color=INK)
+    for l, z in enumerate(v):
+        ax.annotate(f"{z:.2f}", (z, l), (6, 0), textcoords="offset points", va="center")
+    ax.set(yticks=range(v.size), yticklabels=[f"component {l}" for l in range(v.size)], ylim=(v.size - 0.4, -0.6),
+           xlim=(0, v.max() * 1.1), xticks=[])
+    ax.tick_params(axis="y", length=0)
+    ax.spines["bottom"].set_visible(False)
+    save(fig, "objective")
+
+
+def fig_ortho(ns):
+    fits = [('ortho="score"', ns["fit"], INK, "o", -0.13), ('ortho="weight"', ns["fit_w"], GROUND, "D", 0.13)]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.35), layout="constrained", sharey=True)
+    top = 0
+    for label, f, color, mark, shift in fits:
+        cor = [abs(np.corrcoef(f.block_score[:, i, :].T)[0, 1]) for i in range(3)]
+        cos = np.abs(tm.tnsr_rk1_cp([f.v[i, 0] for i in range(3)], [f.v[i, 1] for i in range(3)]))
+        for ax, z in zip(axes, (cor, cos)):
+            y = np.arange(3) + shift
+            ax.hlines(y, 0, z, color=color, lw=1.6)
+            ax.scatter(z, y, s=52 if mark == "o" else 42, color=color, marker=mark, zorder=3, label=label, clip_on=False)
+            top = max(top, np.max(z))
+    for ax, title in zip(axes, ("correlation of the scores", "cosine between the weights")):
+        ax.set(xlim=(0, top * 1.12), ylim=(2.5, -0.5), yticks=range(3), yticklabels=[f"dataset {i}" for i in range(3)])
+        ax.set_title(title, fontsize=10.5, loc="left")
+        ax.tick_params(axis="y", length=0, pad=9)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper left", ncols=2, frameon=False, handletextpad=0.3, borderaxespad=0.1)
+    save(fig, "ortho")
+
+
+def fig_starts(ns):
+    v, best = ns["values"], ns["values"].max()
+    reach = int(np.sum(v > 0.999 * best))
+    fig, ax = plt.subplots(figsize=(7.2, 1.75), layout="constrained")
+    ax.scatter(v, np.random.default_rng(1).uniform(-0.3, 0.3, v.size), s=26, color=INK, alpha=0.55, linewidths=0)
+    ax.annotate(f"{reach} of {v.size} starts", (best, 0.42), (0, 7), textcoords="offset points", ha="center", fontweight="bold")
+    low = np.median(v[v <= 0.999 * best])
+    ax.annotate(f"{v.size - reach} starts", (low, 0.42), (0, 7), textcoords="offset points", ha="center", fontweight="bold")
+    ax.set(xlim=(0, best * 1.12), ylim=(-0.45, 0.8), yticks=[], xlabel="objective value")
+    ax.spines["left"].set_visible(False)
+    save(fig, "starts")
+
+
+FIGURES = {"layout": fig_layout, "objective": fig_objective, "permutation": fig_permutation, "weights": fig_weights,
+           "scores": fig_scores, "intervals": fig_intervals, "ortho": fig_ortho, "starts": fig_starts}
 
 
 # --------------------------------------------------------------------- text
@@ -168,7 +254,7 @@ def page(title, description, body, script):
 <title>{title}</title>
 <meta name="description" content="{description}">
 <meta name="author" content="David Degras-Valabregue, Yiming Shen">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -180,21 +266,24 @@ def page(title, description, body, script):
 """
 
 
-def hero_examples():
-    """Rank-1 weights fitted to simulated data, for the pattern of the introduction."""
-    r, c = np.linspace(-1, 1, 25), np.linspace(0, 1, 28)
+def cover_data():
+    """Weights and scores of three simulated datasets, fitted by mcca_cov, for the cover."""
+    rng = np.random.default_rng(3)
+    r, c, d = np.linspace(-1, 1, 18), np.linspace(0, 1, 28), np.linspace(0, 1, 13)
     true = [
-        (np.cos(2.3 * np.pi * (r + 0.12)) * np.exp(-0.5 * r**2), np.sin(2 * np.pi * (0.6 * c + 1.5 * c**2)) * (0.45 + 0.55 * np.sin(np.pi * c))),
-        (np.sin(1.25 * np.pi * (r + 0.1)) * (1 - 0.35 * r**2), np.sin(np.pi * (0.25 + 1.6 * c))),
-        (np.exp(-6 * (r + 0.25) ** 2) - 0.75 * np.exp(-14 * (r - 0.55) ** 2), np.sin(9 * np.pi * c) * np.exp(-2.2 * c)),
+        [np.cos(1.1 * np.pi * (r - 0.15))],
+        [np.sin(1.25 * np.pi * (r + 0.1)) * (1 - 0.35 * r**2), np.sin(np.pi * (0.2 + 2.2 * c)) * (0.6 + 0.4 * c)],
+        [np.cos(2.1 * np.pi * (r + 0.1)), np.sin(np.pi * (0.15 + 1.5 * d)), np.array([1, 0.62, -0.5])],
     ]
-    rng = np.random.default_rng(4)
-    s = rng.standard_normal(120)
-    x = [np.multiply.outer(tm.outer_prod(v) / np.linalg.norm(tm.outer_prod(v)), 5 * (s + 0.3 * rng.standard_normal(120)))
-         + 0.5 * rng.standard_normal((25, 28, 120)) for v in true]
+    s = rng.standard_normal(80)
+    x = []
+    for v in true:
+        a = tm.outer_prod(v) / np.linalg.norm(tm.outer_prod(v))
+        x.append(np.multiply.outer(a, 5 * (s + 0.25 * rng.standard_normal(80))) + 0.45 * rng.standard_normal(a.shape + (80,)))
     fit = tm.mcca_cov(x, r=1)
-    scaled = [[(vec / np.abs(vec).max()).round(3).tolist() for vec in fit.v[i, 0]] for i in range(3)]
-    return json.dumps([{"u": u, "w": w} for u, w in scaled], separators=(",", ":"))
+    score = fit.block_score[:, :, 0]
+    return json.dumps({"v": [[(vec / np.abs(vec).max()).round(3).tolist() for vec in fit.v[i, 0]] for i in range(3)],
+                       "s": (score / np.abs(score).max(axis=0)).round(3).tolist()}, separators=(",", ":"))
 
 
 def build_guide(text):
@@ -225,7 +314,7 @@ def build_guide(text):
 
 def main():
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
-    intro = expand((ROOT / "site/introduction.html").read_text()).replace("{{field}}", hero_examples())
+    intro = expand((ROOT / "site/introduction.html").read_text()).replace("{{field}}", cover_data())
     guide = build_guide(expand((ROOT / "site/guide.html").read_text()))
     (OUT / "index.html").write_text(page("tensorMCCA-py", "Multiple canonical correlation analysis for tensor data, in Python.", intro, "field.js"))
     (OUT / "guide.html").write_text(page("Guide | tensorMCCA-py", "How to use tensormcca: arrange the data, fit, choose the number of components, read the weights, get confidence intervals.", guide, "guide.js"))

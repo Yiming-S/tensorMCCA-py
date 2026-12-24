@@ -31,6 +31,7 @@ sim = tm.simulate_factor_model_cov(
 x = sim.x
 print([xi.shape for xi in x])
 </py>
+<fig name="layout" alt="Three arrays drawn as a sheet, a box, and four stacked boxes. In all of them the horizontal axis is the 100 individuals. One individual is marked in red in all three.">The data of this guide. The individuals run along the last axis of every dataset. Red: one individual, the same in all three.</fig>
 <h3>Before you fit</h3>
 <ul>
 <li>Centering is done for you.</li>
@@ -45,6 +46,7 @@ print([xi.shape for xi in x])
 fit = tm.mcca_cov(x, r=4)
 print(fit.objective.round(2))
 </py>
+<fig name="objective" alt="Bars of the objective values of four components. The first two are much larger than the last two.">Objective value of each component.</fig>
 <p><code>fit.objective</code> is the sum of the covariances between the scores of the datasets, for each component, in decreasing order. Here it drops sharply after the second one.</p>
 </section>
 
@@ -113,6 +115,7 @@ fit_w = tm.mcca_cov(x, r=2, ortho="weight")
 print(fit.objective.round(2))
 print(fit_w.objective.round(2))
 </py>
+<fig name="ortho" alt="For each dataset, the correlation between the scores of the two components and the cosine between their weights, under both options. Each option brings one of the two quantities to zero.">The two components of each fit compared. Each option brings one of the two quantities to exactly zero and leaves the other free. Here the other one is small too, because the simulated components have orthogonal weights.</fig>
 
 <h3>All main options</h3>
 <div class="scroll"><table>
@@ -129,10 +132,12 @@ print(fit_w.objective.round(2))
 <section id="check"><h2>Check a fit</h2>
 <p>The algorithm climbs to a maximum near its starting point, which may not be the highest one. Two checks are cheap. First, try other starting points and keep the best:</p>
 <py>
-starts = [tm.mcca_cov(x, r=1, init="random", rng=s) for s in range(20)]
-best = max(f.objective[0] for f in starts)
-print(best.round(2), fit.objective[0].round(2))
+starts = [tm.mcca_cov(x, r=1, init="random", rng=s) for s in range(50)]
+values = np.array([f.objective[0] for f in starts])
+print(values.max().round(2), fit.objective[0].round(2))
 </py>
+<fig name="starts" alt="Objective values reached from 50 random starts. Most reach the highest value, the others stop at a much lower one.">Where the 50 random starts end. Those that stop early have found component 1 first.</fig>
+<p>The default start, <code>init="cca"</code>, already reached the best value here.</p>
 <p>Second, <code>kkt</code> measures how far the solution is from satisfying the optimality conditions. Compared with the size of the gradient, the residual should be small. This check is meant for fits with <code>ortho="weight"</code>, or for the first component.</p>
 <py>
 k = tm.kkt(x, fit_w)

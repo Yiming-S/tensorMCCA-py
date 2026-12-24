@@ -23,7 +23,7 @@ measured on the same individuals and some of them are tensors
 each trial. It works on the arrays as they are, without flattening them into
 long vectors.
 
-David Degras-Valabregue (UMass Boston), Yiming Shen (UMass Boston)
+David Degras-Valabregue and Yiming Shen, UMass Boston
 
 **Introduction and user guide: [yiming-s.github.io/tensorMCCA-py](https://yiming-s.github.io/tensorMCCA-py/)**<br>
 R version: [website](https://yiming-s.github.io/tensorMCCA/), [repository](https://github.com/Yiming-S/tensorMCCA)

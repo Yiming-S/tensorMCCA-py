@@ -6,28 +6,28 @@
 <title>tensorMCCA-py</title>
 <meta name="description" content="Multiple canonical correlation analysis for tensor data, in Python.">
 <meta name="author" content="David Degras-Valabregue, Yiming Shen">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C230'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E44A2F'/%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Ccircle cx='23' cy='23' r='6'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23fff'/%3E%3Ccircle cx='10' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <nav aria-label="Pages"><a class="name" href="./">tensorMCCA-py</a><a href="./" aria-current=page>Introduction</a><a href="guide.html">Guide</a><a href="https://yiming-s.github.io/tensorMCCA/">R version</a><a href="https://github.com/Yiming-S/tensorMCCA-py">GitHub</a></nav>
-    <div class="grid">
-      <div class="left">
-        <p class="lead">Finds what several datasets have in common when they are measured on the same individuals and some of them are tensors.</p>
-        <div><p class="by"><span>David Degras-Valabregue</span><span>UMass Boston</span><span>Yiming Shen</span><span>UMass Boston</span></p>
-        <h1>tensorMCCA-py</h1></div>
-      </div>
-      <div>
-        <canvas id="field" role="img" aria-label="A pattern of 25 by 28 dots. Each dot is the product of one value of the profile on the left and one value of the profile on top."></canvas>
-        <p class="hint">Draw on the two profiles at the edges. Every dot is the product of one value from each, so 25 + 28 numbers set all 700. This is a rank-1 weight, the building block of the method. <button type="button" id="next">Show another example</button></p>
-      </div>
+    <div class="sign">
+      <h1 class="long">tensorMCCA-py</h1>
+      <p class="by">David Degras-Valabregue<br>Yiming Shen<span>UMass Boston</span></p>
+    </div>
+    <div class="say">
+      <p class="lead">Three datasets, one individual at a time. tensorMCCA finds the pattern in each that rises and falls with the others.</p>
+      <p><a class="go" href="guide.html">Read the guide</a></p>
+    </div>
+    <div class="stage">
+      <canvas id="field" tabindex="0" role="slider" aria-label="Individual" aria-valuemin="1" aria-valuemax="80" aria-valuenow="1" aria-describedby="field-text"></canvas>
+      <p class="unseen" id="field-text">Dot patterns of the weights fitted to three simulated datasets with 18, 18 by 28, and 18 by 13 by 3 variables. The score of the chosen individual makes the three patterns stronger, weaker, or reversed together.</p>
     </div>
   </div>
 </header>
-<script type="application/json" id="field-data">[{"u":[0.573,0.668,0.34,-0.124,-0.611,-0.828,-0.82,-0.553,0.039,0.55,0.969,1.0,0.716,0.084,-0.519,-0.889,-0.956,-0.665,-0.184,0.343,0.681,0.805,0.638,0.248,-0.146],"w":[-0.029,0.095,0.215,0.326,0.478,0.585,0.732,0.789,0.775,0.65,0.431,0.057,-0.362,-0.678,-1.0,-0.914,-0.63,-0.156,0.362,0.664,0.833,0.554,0.099,-0.426,-0.659,-0.406,-0.109,0.27]},{"u":[0.28,0.051,-0.187,-0.462,-0.729,-0.879,-0.898,-0.924,-0.789,-0.569,-0.28,0.077,0.382,0.689,0.864,0.941,1.0,0.816,0.69,0.36,0.144,-0.126,-0.378,-0.524,-0.64],"w":[0.65,0.817,0.912,0.868,0.969,1.0,0.864,0.819,0.723,0.558,0.433,0.236,0.103,-0.037,-0.22,-0.334,-0.552,-0.708,-0.781,-0.849,-0.888,-0.911,-0.843,-0.911,-0.823,-0.688,-0.53,-0.447]},{"u":[0.091,0.097,0.206,0.196,0.364,0.548,0.763,0.821,1.0,0.98,0.954,0.855,0.702,0.508,0.323,-0.038,-0.233,-0.531,-0.712,-0.743,-0.65,-0.45,-0.331,-0.109,-0.044],"w":[0.0,1.0,0.898,0.014,-0.713,-0.685,0.003,0.594,0.533,-0.013,-0.455,-0.394,0.0,0.357,0.324,-0.006,-0.275,-0.3,0.001,0.238,0.156,-0.033,-0.171,-0.165,-0.037,0.106,0.1,0.019]}]</script>
-<noscript><style>.hero canvas, .hero .hint { display: none; }</style></noscript>
+<script type="application/json" id="field-data">{"v":[[[-0.623,-0.867,-0.971,-0.955,-0.675,-0.403,-0.005,0.437,0.771,0.956,1.0,0.92,0.619,0.26,-0.096,-0.51,-0.812,-0.975]],[[0.251,-0.084,-0.405,-0.695,-0.904,-0.889,-0.687,-0.339,0.122,0.584,0.836,1.0,0.863,0.534,0.199,-0.223,-0.435,-0.573],[0.397,0.567,0.659,0.708,0.721,0.691,0.641,0.557,0.4,0.178,-0.032,-0.301,-0.469,-0.652,-0.814,-0.892,-0.941,-0.899,-0.803,-0.693,-0.567,-0.249,-0.016,0.277,0.474,0.683,0.919,1.0]],[[-0.957,-0.447,0.34,0.927,0.957,0.481,-0.241,-0.873,-0.971,-0.572,0.231,0.854,0.99,0.564,-0.262,-0.86,-1.0,-0.551],[-0.479,-0.78,-0.971,-0.989,-0.919,-0.669,-0.328,0.072,0.421,0.799,0.945,1.0,0.886],[1.0,0.636,-0.506]]],"s":[[0.789,0.471,0.708],[-0.683,-0.694,-0.732],[0.242,0.24,0.133],[-0.023,-0.003,-0.112],[-0.038,-0.332,-0.015],[-0.085,-0.082,0.127],[-0.652,-0.614,-0.694],[-0.138,-0.135,-0.12],[-0.144,-0.229,-0.315],[0.902,1.0,1.0],[0.024,0.078,0.095],[-0.114,-0.11,0.009],[-0.09,-0.137,-0.149],[-0.161,-0.279,-0.168],[-0.406,-0.376,-0.261],[-0.254,-0.066,-0.192],[0.174,0.076,0.106],[0.095,-0.084,0.019],[0.361,0.339,0.351],[0.016,-0.042,-0.007],[-0.01,0.091,0.165],[0.496,0.456,0.529],[0.176,0.219,0.218],[-0.04,-0.112,-0.047],[-0.062,0.155,0.01],[0.174,0.248,0.152],[0.603,0.713,0.651],[-0.064,-0.068,-0.034],[-0.044,-0.047,-0.247],[0.479,0.455,0.47],[-0.143,-0.218,-0.353],[0.042,0.031,-0.214],[0.132,0.347,0.34],[0.149,0.322,0.244],[0.027,0.222,0.038],[0.31,0.183,0.218],[-1.0,-0.68,-0.751],[0.37,0.344,0.333],[-0.167,-0.225,-0.192],[-0.619,-0.502,-0.392],[0.037,0.148,0.162],[0.155,0.193,0.212],[-0.067,-0.14,-0.114],[-0.281,-0.376,-0.385],[0.197,0.079,0.216],[0.022,0.082,0.043],[0.519,0.452,0.487],[0.281,0.28,0.283],[0.212,0.04,-0.034],[0.406,0.252,0.478],[0.05,-0.0,-0.126],[-0.366,-0.249,-0.233],[0.212,0.234,0.17],[0.139,0.269,0.121],[0.064,-0.099,0.026],[-0.137,-0.244,-0.352],[0.058,-0.098,0.063],[-0.813,-0.701,-0.702],[0.292,0.187,0.249],[0.111,0.057,0.284],[-0.512,-0.422,-0.487],[0.094,-0.032,0.077],[-0.046,-0.304,-0.333],[0.225,0.39,0.309],[-0.622,-0.543,-0.755],[-0.322,-0.207,-0.268],[0.115,0.319,0.265],[0.397,0.411,0.452],[-0.561,-0.614,-0.642],[-0.119,0.073,-0.182],[0.134,0.115,0.138],[-0.123,-0.129,-0.124],[0.505,0.523,0.454],[-0.398,-0.381,-0.414],[0.091,-0.085,0.176],[-0.299,-0.457,-0.321],[0.388,0.556,0.564],[-0.054,0.083,-0.009],[-0.111,-0.132,-0.05],[-0.502,-0.483,-0.618]]}</script>
 
 <main class="wrap">
   <section class="row">
